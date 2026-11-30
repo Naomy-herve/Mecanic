@@ -131,10 +131,9 @@ export default function HomeStory() {
           <Reveal className="story-manifesto-copy">
             <p className="story-kicker">UNE EXIGENCE / 01</p>
             <h2>La précision avant <em>la promesse.</em></h2>
-            <p>KIA PIÈCE est une plateforme dédiée à la recherche et à la gestion de pièces automobiles Kia. Elle rassemble le catalogue, les informations de compatibilité et les échanges nécessaires pour préparer une demande.</p>
+            <p>KIA PIÈCE réunit la vente de pièces automobiles et une activité de garage mécanique. La plateforme aide à préparer les demandes de pièces et à transmettre les informations utiles à l’équipe.</p>
             <p>Chaque référence, son prix et sa disponibilité dépendent des informations enregistrées et vérifiées par l’administration. Si un détail manque, il doit être confirmé avant toute commande.</p>
             <blockquote>« Une pièce adaptée commence par une identification sérieuse. »</blockquote>
-            <p className="story-founder-note">Présentation du responsable : <strong>[À COMPLÉTER — nom, rôle et portrait]</strong></p>
           </Reveal>
         </div>
       </section>
@@ -211,8 +210,8 @@ export default function HomeStory() {
 
       <section className="story-history story-section">
         <div className="story-container story-history-grid">
-          <div className="story-reveal"><p className="story-kicker">REPÈRES / 05</p><h2>Une histoire<br/><em>à documenter.</em></h2></div>
-          <div className="story-reveal"><p>Les dates, réalisations, clients et distinctions ne seront publiés qu’après validation par le propriétaire.</p><p className="story-placeholder">[À COMPLÉTER — étapes réelles de l’activité et justificatifs éventuels]</p></div>
+          <div className="story-reveal"><p className="story-kicker">ACTIVITÉS / 05</p><h2>Pièces auto.<br/><em>Garage mécanique.</em></h2></div>
+          <div className="story-reveal"><p>KIA PIÈCE associe deux activités : la vente de pièces automobiles et un garage mécanique.</p><p>Pour une demande de pièce, indiquez le modèle, l’année et la motorisation de votre véhicule. Pour l’atelier, contactez l’équipe afin de présenter votre besoin et de convenir des vérifications nécessaires.</p></div>
         </div>
       </section>
 

@@ -10,7 +10,7 @@ const content = {
     title: "The right part. The right move.",
     intro: "Identify your Kia, find the part you need and check the available information before confirming your request.",
     approach: "Accuracy before promises.",
-    approachText: "KIA PIÈCE is a platform dedicated to finding and managing Kia automotive parts. Catalogue information, compatibility, prices and availability are based on data entered and checked by the administrator.",
+    approachText: "KIA PIÈCE brings together automotive parts sales and a mechanical workshop. The platform helps prepare parts requests and share useful vehicle information with the team.",
     quote: "A suitable part starts with accurate vehicle identification.",
     method: "Four steps. A clearer request.",
     methodIntro: "A simple process to reduce identification errors and prepare a useful parts check.",
@@ -21,9 +21,9 @@ const content = {
     catalogue: "Real catalogue information.",
     emptyTitle: "Parts will appear after verification.",
     emptyText: "No real parts are currently published. Part numbers, prices and quantities are managed by the administrator; nothing is invented to fill the catalogue.",
-    history: "A story to be documented.",
-    historyText: "Dates, achievements, customers and awards will only be published after they have been confirmed by the owner.",
-    historyNote: "[TO COMPLETE — verified business milestones and supporting information]",
+    history: "Automotive parts and mechanical workshop.",
+    historyText: "KIA PIÈCE brings together two activities: automotive parts sales and a mechanical workshop.",
+    historyNote: "",
     contact: "Looking for a part? Talk to our team.",
     contactText: "Tell us your Kia model and the part you are looking for. We can help check the information available.",
     catalogueLink: "Explore the catalogue", contactLink: "Contact the team", ask: "Ask about a part", language: "Language"
@@ -32,7 +32,7 @@ const content = {
     title: "Il ricambio giusto. La scelta giusta.",
     intro: "Identifica la tua Kia, trova il ricambio che cerchi e verifica le informazioni disponibili prima di confermare la richiesta.",
     approach: "Precisione prima delle promesse.",
-    approachText: "KIA PIÈCE è una piattaforma dedicata alla ricerca e alla gestione dei ricambi auto Kia. Catalogo, compatibilità, prezzi e disponibilità si basano sui dati inseriti e verificati dall'amministratore.",
+    approachText: "KIA PIÈCE riunisce la vendita di ricambi auto e un'officina meccanica. La piattaforma aiuta a preparare le richieste di ricambi e a trasmettere al team le informazioni utili sul veicolo.",
     quote: "Un ricambio adatto inizia da una corretta identificazione del veicolo.",
     method: "Quattro passaggi. Una richiesta più chiara.",
     methodIntro: "Un percorso semplice per ridurre gli errori di identificazione e preparare una verifica utile.",
@@ -43,9 +43,9 @@ const content = {
     catalogue: "Informazioni reali del catalogo.",
     emptyTitle: "I ricambi saranno pubblicati dopo la verifica.",
     emptyText: "Al momento non sono pubblicati ricambi reali. Codici, prezzi e quantità sono gestiti dall'amministratore; non vengono inventati dati per riempire il catalogo.",
-    history: "Una storia da documentare.",
-    historyText: "Date, risultati, clienti e riconoscimenti saranno pubblicati solo dopo la conferma del proprietario.",
-    historyNote: "[DA COMPLETARE — tappe aziendali verificate e informazioni di supporto]",
+    history: "Ricambi auto e officina meccanica.",
+    historyText: "KIA PIÈCE riunisce due attività: la vendita di ricambi auto e un'officina meccanica.",
+    historyNote: "",
     contact: "Cerchi un ricambio? Parla con il nostro team.",
     contactText: "Indicaci il modello della tua Kia e il ricambio che cerchi. Possiamo aiutarti a verificare le informazioni disponibili.",
     catalogueLink: "Esplora il catalogo", contactLink: "Contatta il team", ask: "Chiedi un ricambio", language: "Lingua"
@@ -92,7 +92,7 @@ export default async function LocalizedHome({ params }: { params: Promise<{ loca
       <section id="compatibilite" className="story-method story-section"><div className="story-container"><div className="story-section-heading"><div><p className="story-kicker">02 / {locale === "en" ? "THE PROCESS" : "IL PERCORSO"}</p><h2>{t.method}</h2></div><p>{t.methodIntro}</p></div><div className="story-steps">{t.steps.map(([n, title, text]) => <article className="story-step" key={n}><span className="story-step-number">{n}</span><div className="story-step-art"><span>{n}</span><i/></div><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
       <section className="story-pathways story-section"><div className="story-container"><div className="story-section-heading"><div><p className="story-kicker">03 / {locale === "en" ? "THE PLATFORM" : "LA PIATTAFORMA"}</p><h2>{t.spaces}</h2></div><p>{t.spaceIntro}</p></div><div className="story-pathways-grid">{t.cards.map(([number,title,description,action,path]) => <Link className="story-pathway" href={path} key={number}><span>{number}</span><strong>{title}</strong><p>{description}</p><b>{action} ↗</b></Link>)}</div></div></section>
       <section className="story-catalogue story-section"><div className="story-container"><div className="story-section-heading"><div><p className="story-kicker">04 / CATALOGUE</p><h2>{t.catalogue}</h2></div><Link className="story-inline-link" href="/catalogue">{t.catalogueLink} ↗</Link></div><div className="story-empty"><span className="story-kicker">KIA PIÈCE</span><h3>{t.emptyTitle}</h3><p>{t.emptyText}</p><a className="story-button story-button-dark" href={whatsapp} target="_blank" rel="noopener noreferrer">{t.ask} ↗</a></div></div></section>
-      <section className="story-history story-section"><div className="story-container story-history-grid"><div><p className="story-kicker">05 / {locale === "en" ? "BACKGROUND" : "STORIA"}</p><h2>{t.history}</h2></div><div><p>{t.historyText}</p><p className="story-placeholder">{t.historyNote}</p></div></div></section>
+      <section className="story-history story-section"><div className="story-container story-history-grid"><div><p className="story-kicker">05 / {locale === "en" ? "BACKGROUND" : "STORIA"}</p><h2>{t.history}</h2></div><div><p>{t.historyText}</p></div></div></section>
       <section id="contact" className="story-contact story-section"><div className="story-container story-contact-inner"><p className="story-kicker">06 / CONTACT</p><h2>{t.contact}</h2><p className="story-contact-copy">{t.contactText}</p><div className="story-actions"><a className="story-button story-button-light" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a className="story-contact-phone" href="tel:+261385623528">+261 38 56 235 28</a></div><nav className="story-language-switch" aria-label={t.language}><Link href="/">FR</Link><Link href="/en">EN</Link><Link href="/it">IT</Link></nav></div></section>
       </main>
     </>
