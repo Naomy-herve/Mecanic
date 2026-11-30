@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:references && npm run check:commerce && npm run check:content && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "check:references": "node scripts/check-reference-pages.mjs",
-    "check:commerce": "node scripts/check-commerce-security.mjs"
+    "check:commerce": "node scripts/check-commerce-security.mjs",
+    "check:content": "node scripts/check-brand-content.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
