@@ -51,7 +51,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
   let error = false;
 
   const where = `p.is_active = true
-    AND ($1 = '' OR p.name ILIKE '%' || $1 || '%' OR p.sku ILIKE '%' || $1 || '%' OR p.description ILIKE '%' || $1 || '%')
+    AND ($1 = '' OR p.name ILIKE '%' || $1 || '%' OR p.sku ILIKE '%' || $1 || '%' OR p.manufacturer_part_number ILIKE '%' || $1 || '%' OR p.oem_reference ILIKE '%' || $1 || '%' OR p.description ILIKE '%' || $1 || '%')
     AND ($2 = '' OR c.slug = $2)
     AND (($3 = '' AND $4::int IS NULL AND $5 = '') OR EXISTS (
       SELECT 1 FROM product_compatibility pc
