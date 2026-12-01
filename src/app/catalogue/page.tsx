@@ -105,7 +105,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
         <div className="section-kicker">KIA PIÈCE / BOUTIQUE</div>
         <h1 className="page-title">Catalogue de pièces</h1>
         <p className="muted">Recherchez une référence et filtrez les pièces compatibles selon les données de véhicules enregistrées.</p>
-        {models.length > 0 && <nav className="model-link-list" aria-label="Catalogue par modèle"><strong>Pièces par modèle :</strong> {models.map(m => <Link key={m} href={"/pieces-kia/"+m.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")}>Kia {m}</Link>)}</nav>
+        {models.length > 0 && <nav className="model-link-list" aria-label="Catalogue par modèle"><strong>Pièces par modèle :</strong> {models.map(m => <Link key={m} href={"/pieces-kia/"+m.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")}>Kia {m}</Link>)}</nav>}
 
         <form action="/catalogue" method="get" className="catalogue-filter-panel">
           <div className="catalogue-search-row">
