@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import ProductImage from "@/components/product-image";
+import VehicleSearch from "@/components/vehicle-search";
 
 type Product = {
   id: string;
@@ -155,6 +156,8 @@ export default function HomeStory() {
           </div>
         </div>
       </section>
+
+      <VehicleSearch />
 
       <section className="story-pathways story-section">
         <div className="story-container">
