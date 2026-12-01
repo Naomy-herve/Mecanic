@@ -23,12 +23,13 @@ export function SiteFooter() {
         <nav aria-label={t.explore}>
           <span>{t.explore}</span><Link href="/catalogue">{t.catalogue}</Link><Link href="/reference/recherche-vehicule">{t.vehicle}</Link><Link href="/reference/comparateur-references">{t.compare}</Link>
         </nav>
+        <nav aria-label="Informations"><span>INFORMATIONS</span><Link href="/informations-legales">Mentions légales</Link><Link href="/conditions-generales-vente">CGV</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/retours-garantie">Retours & garantie</Link><Link href="/expedition">Expédition</Link><Link href="/conseils">Conseils auto</Link></nav>
         <nav aria-label={t.contact}>
           <span>{t.contact}</span><Link href="/compte">{t.account}</Link><a href="tel:+261385623528">{t.phone}</a><a href="https://wa.me/261385623528" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
         </nav>
       </div>
       <div className="story-container story-footer-bottom">
-        <span>© {new Date().getFullYear()} KIA PIÈCE</span><span>{t.note}</span>
+        <span>© {new Date().getFullYear()} KIA PIÈCE</span><span>{t.note} · Revendeur indépendant, non affilié à Kia Corporation.</span>
         <nav aria-label="Language / Lingua / Langue"><Link href="/">FR</Link> · <Link href="/en">EN</Link> · <Link href="/it">IT</Link></nav>
       </div>
     </footer>
