@@ -7,7 +7,7 @@ import ProductImageField from "./image-field";
 type Product = {
   id: string; sku: string; name: string; slug: string; description: string;
   category_id: string | null; price: string; currency: string; stock_quantity: number;
-  condition: string; image_url: string | null; manufacturer: string | null; minimum_stock: number; purchase_price: string | null; tax_rate: string | null; warranty_months: number | null; origin: string | null;
+  condition: string; image_url: string | null; gallery_images: string[]; manufacturer: string | null; minimum_stock: number; purchase_price: string | null; tax_rate: string | null; warranty_months: number | null; origin: string | null;
   manufacturer_part_number: string | null; oem_reference: string | null; is_active: boolean;
 };
 type Category = { id: string; name: string };
@@ -61,6 +61,7 @@ export default function AdminProducts() {
     const name = String(fields.get("name") || "").trim();
     const slug = String(fields.get("slug") || name.toLowerCase().normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""));
+    const imageUrls = String(fields.get("imageUrls") || "").split(/\r?\n/).map(value => value.trim()).filter(Boolean);
     const product = {
       sku: fields.get("sku"), name, slug, description: fields.get("description"),
       categoryId: fields.get("categoryId") || null, price: Number(fields.get("price")),
@@ -70,7 +71,7 @@ export default function AdminProducts() {
       taxRate: String(fields.get("taxRate") || "").trim() ? Number(fields.get("taxRate")) : null,
       warrantyMonths: String(fields.get("warrantyMonths") || "").trim() ? Number(fields.get("warrantyMonths")) : null,
       origin: fields.get("origin") || null,
-      condition: fields.get("condition"), imageUrl: fields.get("imageUrl") || null,
+      condition: fields.get("condition"), imageUrl: imageUrls[0] || fields.get("imageUrl") || null, imageUrls,
       manufacturer: fields.get("manufacturer") || null,
       manufacturerPartNumber: fields.get("manufacturerPartNumber") || null,
       oemReference: fields.get("oemReference") || null,
@@ -169,7 +170,7 @@ export default function AdminProducts() {
             <div className="field"><label htmlFor="product-stock">{editing ? "Stock actuel (lecture seule)" : "Stock initial"}</label><input id="product-stock" name="stockQuantity" type="number" min="0" step="1" key={(editing?.id || "new") + "stock"} defaultValue={editing?.stock_quantity ?? 0} required readOnly={!!editing} aria-describedby="product-stock-help" /><small id="product-stock-help" className="muted">{editing ? "Pour corriger le stock, utilisez les mouvements de stock afin de conserver une trace." : "Le stock initial sera automatiquement inscrit dans l’historique."}</small></div>
             <div className="field"><label htmlFor="product-condition">État</label><select id="product-condition" name="condition" key={(editing?.id || "new") + "condition"} defaultValue={editing?.condition || "new"}><option value="new">Neuf</option><option value="used">Occasion</option><option value="refurbished">Reconditionné</option></select></div>
           </div>
-          <ProductImageField key={editing?.id || "new"} defaultValue={editing?.image_url || ""} />
+          <ProductImageField key={editing?.id || "new"} defaultValue={editing?.image_url || ""} defaultImages={editing?.gallery_images || []} />
           <div className="form-grid">
             <div className="field"><label htmlFor="product-manufacturer">Fabricant (facultatif)</label><input id="product-manufacturer" name="manufacturer" key={(editing?.id || "new") + "manufacturer"} defaultValue={editing?.manufacturer || ""} maxLength={120} placeholder="Ex. Kia" /></div>
             <div className="field"><label htmlFor="product-manufacturer-part">Référence fabricant</label><input id="product-manufacturer-part" name="manufacturerPartNumber" key={(editing?.id || "new") + "manufacturerPart"} defaultValue={editing?.manufacturer_part_number || ""} maxLength={120} /></div>
