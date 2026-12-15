@@ -67,6 +67,7 @@ export async function POST(req:Request){
       [d.sku,d.name,d.slug,d.description,category.rows[0]?.id||null,d.price,d.currency,d.minimumStock,d.purchasePrice,d.taxRate,d.warrantyMonths,d.origin||null,d.condition,d.imageUrl||null,d.manufacturer||null,d.manufacturerPartNumber||null,d.oemReference||null]);
      if(!result.rowCount)throw new Error("SKU ou slug déjà utilisé ; aucune donnée existante n'a été modifiée.");
      const productId=result.rows[0].id;
+     await client.query("INSERT INTO product_images(product_id,image_url,sort_order,is_primary) VALUES($1,$2,0,true)",[productId,d.imageUrl]);
      if(d.stockQuantity>0){
       await client.query("UPDATE products SET stock_quantity=$1 WHERE id=$2",[d.stockQuantity,productId]);
       await client.query("INSERT INTO inventory_movements(product_id,movement_type,quantity,unit_cost,reason,created_by) VALUES($1,'receipt',$2,$3,$4,$5)",[productId,d.stockQuantity,d.purchasePrice,"Stock initial import CSV",actor.id]);
