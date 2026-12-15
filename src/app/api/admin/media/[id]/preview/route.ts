@@ -15,7 +15,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     );
     const asset = result.rows[0];
     if (!asset) return NextResponse.json({ error: "Photo introuvable." }, { status: 404 });
-    return new NextResponse(asset.content, { headers: {
+    const body = Uint8Array.from(asset.content).buffer as ArrayBuffer;
+    return new NextResponse(body, { headers: {
       "Content-Type": asset.content_type,
       "Content-Length": String(asset.content.length),
       "Cache-Control": "private, no-store",
