@@ -6,6 +6,12 @@ import {query} from "@/lib/db";
 export const dynamic="force-dynamic";
 const workspaceSchema=z.enum(["storefront","admin"]);
 const storefrontPaths=["/","/catalogue","/equipe","/compte","/compte/profil","/panier","/reference"] as const;
+const storefrontDefaultTabs=[
+  {id:"store-0",label:"Accueil",href:"/",icon:"home"},
+  {id:"store-1",label:"Catalogue",href:"/catalogue",icon:"catalogue"},
+  {id:"store-2",label:"Équipe",href:"/equipe",icon:"team"},
+  {id:"store-3",label:"Mon compte",href:"/compte",icon:"account"},
+];
 const adminPaths=["/admin","/admin/produits","/admin/stocks","/admin/commandes","/admin/clients","/admin/vehicules","/admin/atelier","/admin/paiements","/admin/factures","/admin/demandes","/admin/rendez-vous","/admin/categories","/admin/fournisseurs","/admin/equivalences","/admin/references","/admin/equipe","/admin/depenses"] as const;
 const tabSchema=z.object({
   id:z.string().min(1).max(80),
@@ -46,8 +52,14 @@ export async function GET(request:Request){
       "SELECT tabs FROM user_navigation_tabs WHERE user_id=$1 AND workspace=$2 LIMIT 1",
       [user.id,workspace]
     );
-    const tabs=result.rows[0]?.tabs??null;
-    return NextResponse.json({authenticated:true,tabs});
+    const storedTabs=result.rows[0]?.tabs??null;
+    const hasLegacyAdviceTab=workspace==="storefront"&&Array.isArray(storedTabs)&&storedTabs.some((tab)=>{
+      if(!tab||typeof tab!=="object")return false;
+      const item=tab as {href?:unknown;label?:unknown};
+      return item.href==="/conseils"||(typeof item.label==="string"&&item.label.trim().toLocaleLowerCase("fr")==="conseils");
+    });
+    const tabs=hasLegacyAdviceTab?storefrontDefaultTabs:storedTabs;
+    return NextResponse.json({authenticated:true,tabs,resetLegacyTabs:hasLegacyAdviceTab});
   }catch{
     return NextResponse.json({error:"Préférences de navigation indisponibles."},{status:500});
   }
