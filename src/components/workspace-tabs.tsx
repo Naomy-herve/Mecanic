@@ -201,7 +201,7 @@ export function WorkspaceTabs(){
             {tabs.map(tab=><SortableTab key={tab.id} tab={tab}
               active={activeHref===tab.href}
               onOpen={()=>router.push(tab.href)}
-              onContext={event=>{event.preventDefault();setContext({id:tab.id,x:Math.min(event.clientX,window.innerWidth-230),y:Math.min(event.clientY,window.innerHeight-250)});}}
+              onContext={event=>{event.preventDefault();event.stopPropagation();setContext({id:tab.id,x:Math.max(8,Math.min(event.clientX,window.innerWidth-230)),y:Math.max(8,Math.min(event.clientY,window.innerHeight-250))});}}
             />)}
           </div>
         </SortableContext>
