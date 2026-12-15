@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run check:references && npm run check:commerce && npm run check:content && npm run check:platform && next build",
+    "build": "npm run check:references && npm run check:commerce && npm run check:content && npm run check:platform && npm run check:navigation-tabs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "check:references": "node scripts/check-reference-pages.mjs",
     "check:commerce": "node scripts/check-commerce-security.mjs",
     "check:content": "node scripts/check-brand-content.mjs",
-    "check:platform": "node scripts/check-platform-foundations.mjs"
+    "check:platform": "node scripts/check-platform-foundations.mjs",
+    "check:navigation-tabs": "node scripts/check-navigation-tabs.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
