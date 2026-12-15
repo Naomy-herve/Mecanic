@@ -19,7 +19,7 @@ const schema = z.object({
   warrantyMonths: z.preprocess(value => value === "" ? null : value, z.coerce.number().int().nonnegative().nullable().optional()),
   origin: z.string().trim().max(120).nullable().optional(),
   condition: z.enum(["new", "used", "refurbished"]).default("new"),
-  imageUrl: z.string().url().nullable().optional(),
+  imageUrl: z.string().trim().url(),
   manufacturer: z.string().trim().max(120).nullable().optional(),
   manufacturerPartNumber: z.string().trim().max(120).nullable().optional(),
   oemReference: z.string().trim().max(120).nullable().optional(),

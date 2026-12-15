@@ -19,7 +19,7 @@ const rowSchema=z.object({
  warrantyMonths:z.preprocess(value=>value===""||value===null?null:value,z.coerce.number().int().nonnegative().nullable()),
  origin:z.string().trim().max(120),
  condition:z.enum(["new","used","refurbished"]),
- imageUrl:z.union([z.literal(""),z.string().url()]),
+ imageUrl:z.string().trim().url(),
  manufacturer:z.string().max(120),
  manufacturerPartNumber:z.string().max(120),
  oemReference:z.string().max(120)
@@ -42,7 +42,7 @@ export async function POST(req:Request){
   if(rows.length<2)return NextResponse.json({error:"Le CSV doit contenir un en-tête et au moins une ligne."},{status:400});
   if(rows.length>501)return NextResponse.json({error:"Maximum 500 pièces par importation."},{status:400});
   const headers=rows[0].map(h=>h.trim());
-  const required=["sku","name","price","currency","stockQuantity"];
+  const required=["sku","name","price","currency","stockQuantity","imageUrl"];
   const missing=required.filter(h=>!headers.includes(h));
   if(missing.length)return NextResponse.json({error:"Colonnes obligatoires manquantes : "+missing.join(", ")},{status:400});
   if(new Set(headers).size!==headers.length)return NextResponse.json({error:"Le fichier contient des noms de colonnes en double."},{status:400});
