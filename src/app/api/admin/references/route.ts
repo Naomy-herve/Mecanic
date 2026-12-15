@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Pièce active introuvable." }, { status: 404 });
     }
     const duplicate = await client.query(
-      "SELECT pr.id, pr.reference, pr.reference_type, p.sku, p.name FROM product_references pr JOIN products p ON p.id=pr.product_id WHERE upper(regexp_replace(pr.reference, '\\\\s+', '', 'g'))=$1 AND pr.status <> 'obsolete' LIMIT 1",
+      "SELECT pr.id, pr.reference, pr.reference_type, p.sku, p.name FROM product_references pr JOIN products p ON p.id=pr.product_id WHERE upper(regexp_replace(pr.reference, '[[:space:]]+', '', 'g'))=$1 AND pr.status <> 'obsolete' LIMIT 1",
       [reference]
     );
     if (duplicate.rowCount) {
