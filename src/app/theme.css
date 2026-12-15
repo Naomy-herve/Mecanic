@@ -148,3 +148,32 @@ html[data-theme="dark"] .btn-outline { color:#edf1f5; border-color:#596779; }
 @media(max-width:800px){.brand-logo{width:118px;height:66px}.footer-logo{width:145px;height:82px}.theme-control{min-height:34px;padding:0 7px}.theme-control select{max-width:72px}}
 @media(max-width:540px){.brand-logo{width:104px;height:58px}.theme-control select{max-width:62px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Refined KIA PIÈCE design tokens shared by storefront and inner pages */
+:root {
+  --red: #d72e49;
+  --ink: #171d23;
+  --muted: #68737d;
+  --line: #e4e6e8;
+  --soft: #f2f1ec;
+  --story-red: #e13a53;
+}
+html[data-theme="dark"] {
+  --red: #ff526b;
+  --story-red: #ff526b;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    --red: #ff526b;
+    --story-red: #ff526b;
+  }
+}
+.btn-primary, .ref-cta, .searchbox button { background-color: var(--red); }
+.btn-primary:hover, .ref-cta:hover { filter: brightness(.92); }
+.cart-link span { background: var(--red); }
+.section-kicker, .ref-eyebrow, .ref-breadcrumb a { color: var(--red); }
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 15%, transparent);
+}
