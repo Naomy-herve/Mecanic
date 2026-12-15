@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import ProductImage from "@/components/product-image";
+import VehicleSearch from "@/components/vehicle-search";
 
 type Product = {
   id: string;
@@ -156,6 +157,8 @@ export default function HomeStory() {
         </div>
       </section>
 
+      <VehicleSearch />
+
       <section className="story-pathways story-section">
         <div className="story-container">
           <div className="story-section-heading story-reveal">
@@ -184,7 +187,7 @@ export default function HomeStory() {
               {products.map((product) => (
                 <article className="story-product" key={product.id}>
                   <Link className="story-product-image" href={"/produit/" + product.slug}>
-                    <ProductImage src={product.image_url} alt={product.name} className="story-product-photo" />
+                    <ProductImage src={product.image_url} alt={product.name + " — pièce automobile Kia, compatibilité à confirmer"} className="story-product-photo" />
                   </Link>
                   <div className="story-product-info">
                     <span>{product.category_name || "Pièce automobile"}</span>

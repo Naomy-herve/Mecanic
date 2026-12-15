@@ -46,11 +46,12 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
   const values = [q, cat, model, year, engine, priceFilterNeedsCurrency ? null : min, priceFilterNeedsCurrency ? null : max, availability, currency];
   let products: Product[] = [];
   let cats: { name: string; slug: string }[] = [];
+  let models: string[] = [];
   let total = 0;
   let error = false;
 
   const where = `p.is_active = true
-    AND ($1 = '' OR p.name ILIKE '%' || $1 || '%' OR p.sku ILIKE '%' || $1 || '%' OR p.description ILIKE '%' || $1 || '%')
+    AND ($1 = '' OR p.name ILIKE '%' || $1 || '%' OR p.sku ILIKE '%' || $1 || '%' OR p.manufacturer_part_number ILIKE '%' || $1 || '%' OR p.oem_reference ILIKE '%' || $1 || '%' OR p.description ILIKE '%' || $1 || '%')
     AND ($2 = '' OR c.slug = $2)
     AND (($3 = '' AND $4::int IS NULL AND $5 = '') OR EXISTS (
       SELECT 1 FROM product_compatibility pc
@@ -68,6 +69,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
   try {
     await releaseExpiredStockReservations();
     cats = (await query<{ name: string; slug: string }>("SELECT name, slug FROM categories ORDER BY name")).rows;
+    models = (await query<{ model: string }>("SELECT DISTINCT model FROM vehicles ORDER BY model")).rows.map(x => x.model);
     const count = await query<{ total: string }>(
       `SELECT count(*)::text AS total FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE ${where}`,
       values
@@ -102,7 +104,8 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
       <div className="container">
         <div className="section-kicker">KIA PIÈCE / BOUTIQUE</div>
         <h1 className="page-title">Catalogue de pièces</h1>
-        <p className="muted">Recherchez une référence, comparez les prix et filtrez les pièces compatibles avec votre Kia.</p>
+        <p className="muted">Recherchez une référence et filtrez les pièces compatibles selon les données de véhicules enregistrées.</p>
+        {models.length > 0 && <nav className="model-link-list" aria-label="Catalogue par modèle"><strong>Pièces par modèle :</strong> {models.map(m => <Link key={m} href={"/pieces-kia/"+m.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")}>Kia {m}</Link>)}</nav>}
 
         <form action="/catalogue" method="get" className="catalogue-filter-panel">
           <div className="catalogue-search-row">
