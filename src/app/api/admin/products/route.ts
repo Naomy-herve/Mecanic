@@ -4,6 +4,12 @@ import { db, query } from "@/lib/db";
 import { requireAdmin, requireStaff } from "@/lib/auth";
 import { releaseExpiredStockReservations } from "@/lib/inventory";
 
+const uuidPattern = "[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+const imageUrlSchema = z.string().trim().min(1).max(2048).refine(value => {
+  if (new RegExp("^/api/media/" + uuidPattern + "$", "i").test(value)) return true;
+  try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; }
+  catch { return false; }
+}, "Utilisez une URL HTTP(S) ou une photo téléversée dans KIA PIÈCE.");
 const schema = z.object({
   sku: z.string().trim().min(2).max(64),
   name: z.string().trim().min(2).max(180),
@@ -19,12 +25,43 @@ const schema = z.object({
   warrantyMonths: z.preprocess(value => value === "" ? null : value, z.coerce.number().int().nonnegative().nullable().optional()),
   origin: z.string().trim().max(120).nullable().optional(),
   condition: z.enum(["new", "used", "refurbished"]).default("new"),
-  imageUrl: z.string().trim().url(),
-  imageUrls: z.array(z.string().trim().url()).min(1).max(10).optional(),
+  imageUrl: imageUrlSchema,
+  imageUrls: z.array(imageUrlSchema).min(1).max(10).optional(),
   manufacturer: z.string().trim().max(120).nullable().optional(),
   manufacturerPartNumber: z.string().trim().max(120).nullable().optional(),
   oemReference: z.string().trim().max(120).nullable().optional(),
 });
+class InvalidMediaError extends Error {}
+function mediaIds(images: string[]) {
+  const ids = images.flatMap(url => {
+    const match = url.match(/^\/api\/media\/([0-9a-f-]{36})$/i);
+    return match ? [match[1]] : [];
+  });
+  if (new Set(ids).size !== ids.length) throw new InvalidMediaError("Une même photo ne peut pas être ajoutée plusieurs fois.");
+  return ids;
+}
+async function attachManagedImages(client: import("pg").PoolClient, productId: string, images: string[]) {
+  const ids = mediaIds(images);
+  if (ids.length) {
+    const found = await client.query(
+      "SELECT id,status,product_id FROM product_media_assets WHERE id=ANY($1::uuid[]) FOR UPDATE",
+      [ids]
+    );
+    if (found.rowCount !== ids.length || found.rows.some(row =>
+      row.status !== "draft" && !(row.status === "published" && row.product_id === productId)
+    )) throw new InvalidMediaError("Une photo téléversée n'est plus disponible. Rechargez-la avant d'enregistrer.");
+  }
+  await client.query(
+    "UPDATE product_media_assets SET status='draft',product_id=NULL WHERE product_id=$1",
+    [productId]
+  );
+  if (ids.length) {
+    await client.query(
+      "UPDATE product_media_assets SET status='published',product_id=$1 WHERE id=ANY($2::uuid[])",
+      [productId, ids]
+    );
+  }
+}
 
 export async function GET() {
   if (!await requireStaff("seller","mechanic","storekeeper","accountant")) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
@@ -51,6 +88,7 @@ export async function POST(req: Request) {
       [data.sku,data.name,data.slug,data.description,data.categoryId || null,data.price,data.currency,data.minimumStock,data.purchasePrice ?? null,data.taxRate ?? null,data.warrantyMonths ?? null,data.origin || null,data.condition,images[0],data.manufacturer || null,data.manufacturerPartNumber || null,data.oemReference || null]
     );
     const product = inserted.rows[0];
+    await attachManagedImages(client, product.id, images);
     for (const [index, imageUrl] of images.entries()) {
       await client.query("INSERT INTO product_images(product_id,image_url,sort_order,is_primary) VALUES($1,$2,$3,$4)", [product.id,imageUrl,index,index===0]);
     }
@@ -70,6 +108,7 @@ export async function POST(req: Request) {
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     if (error instanceof z.ZodError) return NextResponse.json({ error: "Données de pièce invalides." }, { status: 400 });
+    if (error instanceof InvalidMediaError) return NextResponse.json({ error: error.message }, { status: 409 });
     if ((error as { code?: string }).code === "23505") return NextResponse.json({ error: "Cette référence ou ce slug existe déjà." }, { status: 409 });
     return NextResponse.json({ error: "Création de la pièce impossible." }, { status: 500 });
   } finally {
@@ -100,9 +139,10 @@ export async function PATCH(req: Request) {
         { status: 409 }
       );
     }
+    await attachManagedImages(client, id, images);
     const updated = await client.query(
       "UPDATE products SET sku=$1,name=$2,slug=$3,description=$4,category_id=$5,price=$6,currency=$7,minimum_stock=$8,purchase_price=$9,tax_rate=$10,warranty_months=$11,origin=$12,condition=$13,image_url=$14,manufacturer=$15,manufacturer_part_number=$16,oem_reference=$17,updated_at=now() WHERE id=$18 RETURNING id,sku,name,slug,stock_quantity",
-      [data.sku,data.name,data.slug,data.description,data.categoryId || null,data.price,data.currency,data.minimumStock,data.purchasePrice ?? null,data.taxRate ?? null,data.warrantyMonths ?? null,data.origin || null,data.condition,data.imageUrl || null,data.manufacturer || null,data.manufacturerPartNumber || null,data.oemReference || null,id]
+      [data.sku,data.name,data.slug,data.description,data.categoryId || null,data.price,data.currency,data.minimumStock,data.purchasePrice ?? null,data.taxRate ?? null,data.warrantyMonths ?? null,data.origin || null,data.condition,images[0] || null,data.manufacturer || null,data.manufacturerPartNumber || null,data.oemReference || null,id]
     );
     await client.query("DELETE FROM product_images WHERE product_id=$1", [id]);
     for (const [index, imageUrl] of images.entries()) {
@@ -117,6 +157,7 @@ export async function PATCH(req: Request) {
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     if (error instanceof z.ZodError) return NextResponse.json({ error: "Données de pièce invalides." }, { status: 400 });
+    if (error instanceof InvalidMediaError) return NextResponse.json({ error: error.message }, { status: 409 });
     if ((error as { code?: string }).code === "23505") return NextResponse.json({ error: "Cette référence ou ce slug existe déjà." }, { status: 409 });
     return NextResponse.json({ error: "Modification de la pièce impossible." }, { status: 500 });
   } finally {
