@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 const uuid = z.string().uuid();
 const referenceType = z.enum(["oem", "alternative", "superseded", "manufacturer"]);
 const statusSchema = z.enum(["confirmed", "to_verify", "obsolete"]);
-const normalizeReference = (value: string) => value.trim().replace(/\\s+/g, "").toUpperCase();
+const normalizeReference = (value: string) => value.trim().replace(/\s+/g, "").toUpperCase();
 
 export async function GET(req: Request) {
   if (!await requireAdmin()) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
