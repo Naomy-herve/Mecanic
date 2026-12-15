@@ -42,22 +42,25 @@ function mediaIds(images: string[]) {
 }
 async function attachManagedImages(client: import("pg").PoolClient, productId: string, images: string[]) {
   const ids = mediaIds(images);
-  if (!ids.length) return;
-  const found = await client.query(
-    "SELECT id,status,product_id FROM product_media_assets WHERE id=ANY($1::uuid[]) FOR UPDATE",
-    [ids]
-  );
-  if (found.rowCount !== ids.length || found.rows.some(row =>
-    row.status !== "draft" && !(row.status === "published" && row.product_id === productId)
-  )) throw new InvalidMediaError("Une photo téléversée n'est plus disponible. Rechargez-la avant d'enregistrer.");
+  if (ids.length) {
+    const found = await client.query(
+      "SELECT id,status,product_id FROM product_media_assets WHERE id=ANY($1::uuid[]) FOR UPDATE",
+      [ids]
+    );
+    if (found.rowCount !== ids.length || found.rows.some(row =>
+      row.status !== "draft" && !(row.status === "published" && row.product_id === productId)
+    )) throw new InvalidMediaError("Une photo téléversée n'est plus disponible. Rechargez-la avant d'enregistrer.");
+  }
   await client.query(
     "UPDATE product_media_assets SET status='draft',product_id=NULL WHERE product_id=$1",
     [productId]
   );
-  await client.query(
-    "UPDATE product_media_assets SET status='published',product_id=$1 WHERE id=ANY($2::uuid[])",
-    [productId, ids]
-  );
+  if (ids.length) {
+    await client.query(
+      "UPDATE product_media_assets SET status='published',product_id=$1 WHERE id=ANY($2::uuid[])",
+      [productId, ids]
+    );
+  }
 }
 
 export async function GET() {
