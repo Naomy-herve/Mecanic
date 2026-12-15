@@ -11,39 +11,44 @@ import {
   sortableKeyboardCoordinates,useSortable
 } from "@dnd-kit/sortable";
 import {CSS} from "@dnd-kit/utilities";
+import {House,LayoutGrid,Lightbulb,Users,UserRound,User,ShoppingBag,BookOpen,Boxes,ClipboardList,Package,Car,CalendarDays,Wallet,FileText,Mail,Tags,Truck,ArrowLeftRight,Search,Settings,ChartNoAxesCombined,Plus,GripVertical,MoreHorizontal,ChevronDown} from "lucide-react";
+
+const TAB_ICONS:Record<string,React.ComponentType<{size?:number;strokeWidth?:number}>>={home:House,catalogue:LayoutGrid,advice:Lightbulb,team:Users,account:UserRound,profile:User,cart:ShoppingBag,reference:BookOpen,dashboard:ChartNoAxesCombined,products:Package,stock:Boxes,orders:ClipboardList,customers:Users,vehicles:Car,workshop:Settings,payments:Wallet,invoices:FileText,requests:Mail,appointments:CalendarDays,categories:Tags,suppliers:Truck,equivalences:ArrowLeftRight,search:Search,expenses:Wallet};
+function TabIcon({name,size=16}:{name:string;size?:number}){const Icon=TAB_ICONS[name]||LayoutGrid;return <Icon size={size} strokeWidth={1.9}/>;}
+
 
 type Workspace="storefront"|"admin";
 type Tab={id:string;label:string;href:string;icon:string};
 type TabOption={label:string;href:string;icon:string};
 
 const STOREFRONT_OPTIONS:TabOption[]=[
-  {label:"Accueil",href:"/",icon:"⌂"},
-  {label:"Catalogue",href:"/catalogue",icon:"▦"},
-  {label:"Conseils",href:"/conseils",icon:"✦"},
-  {label:"Équipe",href:"/equipe",icon:"♧"},
-  {label:"Mon compte",href:"/compte",icon:"◎"},
-  {label:"Mon profil",href:"/compte/profil",icon:"◉"},
-  {label:"Panier",href:"/panier",icon:"▣"},
-  {label:"Pages de référence",href:"/reference",icon:"◇"},
+  {label:"Accueil",href:"/",icon:"home"},
+  {label:"Catalogue",href:"/catalogue",icon:"catalogue"},
+  {label:"Conseils",href:"/conseils",icon:"advice"},
+  {label:"Équipe",href:"/equipe",icon:"team"},
+  {label:"Mon compte",href:"/compte",icon:"account"},
+  {label:"Mon profil",href:"/compte/profil",icon:"profile"},
+  {label:"Panier",href:"/panier",icon:"cart"},
+  {label:"Pages de référence",href:"/reference",icon:"reference"},
 ];
 const ADMIN_OPTIONS:TabOption[]=[
-  {label:"Tableau de bord",href:"/admin",icon:"⌂"},
-  {label:"Produits",href:"/admin/produits",icon:"▦"},
-  {label:"Stocks",href:"/admin/stocks",icon:"▤"},
-  {label:"Commandes",href:"/admin/commandes",icon:"▣"},
-  {label:"Clients",href:"/admin/clients",icon:"♧"},
-  {label:"Véhicules",href:"/admin/vehicules",icon:"⌁"},
-  {label:"Atelier",href:"/admin/atelier",icon:"⚙"},
-  {label:"Paiements",href:"/admin/paiements",icon:"€"},
-  {label:"Factures",href:"/admin/factures",icon:"▧"},
-  {label:"Demandes",href:"/admin/demandes",icon:"✉"},
-  {label:"Rendez-vous",href:"/admin/rendez-vous",icon:"◷"},
-  {label:"Catégories",href:"/admin/categories",icon:"◫"},
-  {label:"Fournisseurs",href:"/admin/fournisseurs",icon:"⇄"},
-  {label:"Équivalences",href:"/admin/equivalences",icon:"⇋"},
-  {label:"Références",href:"/admin/references",icon:"⌕"},
-  {label:"Équipe",href:"/admin/equipe",icon:"♙"},
-  {label:"Dépenses",href:"/admin/depenses",icon:"↘"},
+  {label:"Tableau de bord",href:"/admin",icon:"home"},
+  {label:"Produits",href:"/admin/produits",icon:"catalogue"},
+  {label:"Stocks",href:"/admin/stocks",icon:"stock"},
+  {label:"Commandes",href:"/admin/commandes",icon:"cart"},
+  {label:"Clients",href:"/admin/clients",icon:"team"},
+  {label:"Véhicules",href:"/admin/vehicules",icon:"vehicles"},
+  {label:"Atelier",href:"/admin/atelier",icon:"workshop"},
+  {label:"Paiements",href:"/admin/paiements",icon:"payments"},
+  {label:"Factures",href:"/admin/factures",icon:"invoices"},
+  {label:"Demandes",href:"/admin/demandes",icon:"requests"},
+  {label:"Rendez-vous",href:"/admin/rendez-vous",icon:"appointments"},
+  {label:"Catégories",href:"/admin/categories",icon:"categories"},
+  {label:"Fournisseurs",href:"/admin/fournisseurs",icon:"suppliers"},
+  {label:"Équivalences",href:"/admin/equivalences",icon:"equivalences"},
+  {label:"Références",href:"/admin/references",icon:"search"},
+  {label:"Équipe",href:"/admin/equipe",icon:"team"},
+  {label:"Dépenses",href:"/admin/depenses",icon:"expenses"},
 ];
 const DEFAULTS:Record<Workspace,Tab[]> = {
   storefront:STOREFRONT_OPTIONS.slice(0,5).map((x,i)=>({...x,id:"store-"+i})),
@@ -69,11 +74,11 @@ function SortableTab({tab,active,onOpen,onContext}:{
   const {attributes,listeners,setNodeRef,transform,transition,isDragging}=useSortable({id:tab.id});
   return <div ref={setNodeRef} className={"workspace-tab"+(active?" is-active":"")+(isDragging?" is-dragging":"")}
     style={{transform:CSS.Transform.toString(transform),transition}} onContextMenu={onContext}>
-    <span className="workspace-tab__drag" {...attributes} {...listeners} aria-label={"Déplacer "+tab.label} title="Glisser pour déplacer">⠿</span>
+    <span className="workspace-tab__drag" {...attributes} {...listeners} aria-label={"Déplacer "+tab.label} title="Glisser pour déplacer"><GripVertical size={15}/></span>
     <button type="button" role="tab" aria-selected={active} className="workspace-tab__open" onClick={onOpen}>
-      <span className="workspace-tab__icon" aria-hidden="true">{tab.icon}</span><span className="workspace-tab__label">{tab.label}</span>
+      <span className="workspace-tab__icon" aria-hidden="true"><TabIcon name={tab.icon}/></span><span className="workspace-tab__label">{tab.label}</span>
     </button>
-    <button type="button" className="workspace-tab__more" aria-label={"Options de "+tab.label} onClick={onContext}>⋯</button>
+    <button type="button" className="workspace-tab__more" aria-label={"Options de "+tab.label} onClick={onContext}><MoreHorizontal size={17}/></button>
   </div>;
 }
 
@@ -208,7 +213,7 @@ export function WorkspaceTabs(){
       </DndContext>
       <div className="workspace-tabs__tools">
         <div className="workspace-tabs__tool-wrap">
-          <button type="button" className="workspace-tabs__add" onClick={()=>{setAddOpen(value=>!value);setOverflowOpen(false);}} aria-expanded={addOpen} aria-label="Ajouter un onglet">＋</button>
+          <button type="button" className="workspace-tabs__add" onClick={()=>{setAddOpen(value=>!value);setOverflowOpen(false);}} aria-expanded={addOpen} aria-label="Ajouter un onglet"><Plus size={19}/></button>
           {addOpen&&<div className="workspace-tabs__popup workspace-tabs__add-popup">
             <strong>Ajouter une section</strong>
             {options.map(option=><button type="button" key={option.href} onClick={()=>addTab(option)}><span>{option.icon}</span>{option.label}</button>)}
@@ -216,7 +221,7 @@ export function WorkspaceTabs(){
           </div>}
         </div>
         <div className="workspace-tabs__tool-wrap">
-          <button type="button" className="workspace-tabs__overflow" onClick={()=>{setOverflowOpen(value=>!value);setAddOpen(false);}} aria-expanded={overflowOpen} aria-label="Afficher tous les onglets">•••</button>
+          <button type="button" className="workspace-tabs__overflow" onClick={()=>{setOverflowOpen(value=>!value);setAddOpen(false);}} aria-expanded={overflowOpen} aria-label="Afficher tous les onglets"><MoreHorizontal size={18}/></button>
           {overflowOpen&&<div className="workspace-tabs__popup workspace-tabs__overflow-popup">
             <strong>Tous les onglets</strong>
             {tabs.map(tab=><button type="button" key={tab.id} onClick={()=>{router.push(tab.href);setOverflowOpen(false);}}><span>{tab.icon}</span>{tab.label}</button>)}
