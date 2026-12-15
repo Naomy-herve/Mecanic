@@ -210,8 +210,8 @@ assert.match(adminDashboard, /inventory_movements im/, "La marge estimée doit s
 assert.match(adminDashboard, /href="\/admin\/depenses"/, "Le tableau de bord doit donner accès au suivi des dépenses.");
 assert.match(authModule, /user_role_assignments/, "Les accès internes doivent être vérifiés depuis les affectations du garage.");
 assert.match(authModule, /g\.is_active=true/, "Les rôles doivent être limités au garage actif unique.");
-assert.match(authModule, /WHERE id=\\$1 AND is_active=true/, "Un compte désactivé doit perdre immédiatement les privilèges administrateur et employé.");
-assert.match(loginApi, /WHERE email=\\$1 AND is_active=true/, "Un compte désactivé ne doit plus pouvoir ouvrir une nouvelle session.");
+assert.ok(authModule.includes("WHERE id=$1 AND is_active=true"), "Un compte désactivé doit perdre immédiatement les privilèges administrateur et employé.");
+assert.ok(loginApi.includes("WHERE email=$1 AND is_active=true"), "Un compte désactivé ne doit plus pouvoir ouvrir une nouvelle session.");
 assert.match(teamApi, /grant_staff_role/, "Les attributions de rôle doivent être auditées.");
 assert.match(teamApi, /revoke_staff_role/, "Les retraits de rôle doivent être audités.");
 assert.match(staffDashboard, /requireStaff/, "Les employés doivent disposer d’un espace adapté à leurs rôles.");
