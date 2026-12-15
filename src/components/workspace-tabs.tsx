@@ -50,7 +50,7 @@ const ADMIN_OPTIONS:TabOption[]=[
   {label:"Dépenses",href:"/admin/depenses",icon:"expenses"},
 ];
 const DEFAULTS:Record<Workspace,Tab[]> = {
-  storefront:[0,1,2,4].map(i=>({...STOREFRONT_OPTIONS[i],id:"store-"+i})),
+  storefront:[0,1,2,3].map(i=>({...STOREFRONT_OPTIONS[i],id:"store-"+i})),
   admin:ADMIN_OPTIONS.slice(0,8).map((x,i)=>({...x,id:"admin-"+i})),
 };
 const storageKey=(workspace:Workspace)=>"kia-piece-tabs-v2-"+workspace;
