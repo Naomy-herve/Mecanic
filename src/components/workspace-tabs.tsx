@@ -24,8 +24,7 @@ type TabOption={label:string;href:string;icon:string};
 const STOREFRONT_OPTIONS:TabOption[]=[
   {label:"Accueil",href:"/",icon:"home"},
   {label:"Catalogue",href:"/catalogue",icon:"catalogue"},
-  {label:"Conseils",href:"/conseils",icon:"advice"},
-  {label:"Équipe",href:"/equipe",icon:"team"},
+    {label:"Équipe",href:"/equipe",icon:"team"},
   {label:"Mon compte",href:"/compte",icon:"account"},
   {label:"Mon profil",href:"/compte/profil",icon:"profile"},
   {label:"Panier",href:"/panier",icon:"cart"},
@@ -51,10 +50,10 @@ const ADMIN_OPTIONS:TabOption[]=[
   {label:"Dépenses",href:"/admin/depenses",icon:"expenses"},
 ];
 const DEFAULTS:Record<Workspace,Tab[]> = {
-  storefront:STOREFRONT_OPTIONS.slice(0,5).map((x,i)=>({...x,id:"store-"+i})),
+  storefront:[0,1,2,4].map(i=>({...STOREFRONT_OPTIONS[i],id:"store-"+i})),
   admin:ADMIN_OPTIONS.slice(0,8).map((x,i)=>({...x,id:"admin-"+i})),
 };
-const storageKey=(workspace:Workspace)=>"kia-piece-tabs-v1-"+workspace;
+const storageKey=(workspace:Workspace)=>"kia-piece-tabs-v2-"+workspace;
 
 function validTabs(value:unknown,workspace:Workspace):Tab[]{
   if(!Array.isArray(value))return DEFAULTS[workspace];
@@ -216,7 +215,7 @@ export function WorkspaceTabs(){
           <button type="button" className="workspace-tabs__add" onClick={()=>{setAddOpen(value=>!value);setOverflowOpen(false);}} aria-expanded={addOpen} aria-label="Ajouter un onglet"><Plus size={19}/></button>
           {addOpen&&<div className="workspace-tabs__popup workspace-tabs__add-popup">
             <strong>Ajouter une section</strong>
-            {options.map(option=><button type="button" key={option.href} onClick={()=>addTab(option)}><span>{option.icon}</span>{option.label}</button>)}
+            {options.map(option=><button type="button" key={option.href} onClick={()=>addTab(option)}><span><TabIcon name={option.icon} size={15}/></span>{option.label}</button>)}
             {tabs.length>=24&&<small>Limite de 24 onglets atteinte.</small>}
           </div>}
         </div>
@@ -224,7 +223,7 @@ export function WorkspaceTabs(){
           <button type="button" className="workspace-tabs__overflow" onClick={()=>{setOverflowOpen(value=>!value);setAddOpen(false);}} aria-expanded={overflowOpen} aria-label="Afficher tous les onglets"><MoreHorizontal size={18}/></button>
           {overflowOpen&&<div className="workspace-tabs__popup workspace-tabs__overflow-popup">
             <strong>Tous les onglets</strong>
-            {tabs.map(tab=><button type="button" key={tab.id} onClick={()=>{router.push(tab.href);setOverflowOpen(false);}}><span>{tab.icon}</span>{tab.label}</button>)}
+            {tabs.map(tab=><button type="button" key={tab.id} onClick={()=>{router.push(tab.href);setOverflowOpen(false);}}><span><TabIcon name={tab.icon} size={15}/></span>{tab.label}</button>)}
           </div>}
         </div>
       </div>
@@ -236,7 +235,7 @@ export function WorkspaceTabs(){
         <button role="menuitem" onClick={()=>act("right",context.id)}>Déplacer à droite →</button>
         <button role="menuitem" className="is-danger" onClick={()=>act("delete",context.id)}>⌫ Supprimer</button>
       </div>}
-      <span className="workspace-tabs__hint">Glisser ⠿ pour réorganiser · clic droit pour les options</span>
+      <span className="workspace-tabs__hint">Déplacer pour réorganiser · options sur chaque onglet</span>
     </div>
   </section>;
 }
