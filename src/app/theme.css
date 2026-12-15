@@ -425,3 +425,89 @@ html[data-theme="dark"] .workspace-tabs__popup button span{background:#302936;co
  .workspace-tabs__popup,.workspace-tabs__context{animation:none}
  .workspace-tabs__loading-line{animation:none}
 }
+
+
+/* Modern storefront workspace navigation */
+.workspace-tabs{
+  background:rgba(251,249,245,.96);
+  border-bottom:1px solid rgba(21,19,26,.09);
+  box-shadow:0 8px 28px rgba(21,19,26,.055);
+}
+.workspace-tabs__inner{
+  width:min(1440px,calc(100% - 48px));
+  min-height:72px;
+  gap:18px;
+}
+.workspace-tabs__caption{
+  display:flex;
+  align-items:center;
+  min-height:34px;
+  padding:0 13px;
+  border:1px solid rgba(255,58,38,.2);
+  border-radius:999px;
+  background:rgba(255,58,38,.065);
+  color:var(--kp-red);
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.13em;
+}
+.workspace-tabs__list{gap:8px;padding:10px 2px}
+.workspace-tab{
+  min-height:44px;
+  padding:4px 7px 4px 5px;
+  border-color:transparent;
+  border-radius:12px;
+}
+.workspace-tab:hover{background:#f0ebe5;border-color:#e8dfd7}
+.workspace-tab.is-active{
+  background:#fff;
+  border-color:rgba(255,58,38,.23);
+  box-shadow:0 5px 16px rgba(21,19,26,.07),inset 0 -2px 0 var(--kp-red);
+}
+.workspace-tab__drag{width:15px;color:#aaa09a}
+.workspace-tab__open{gap:8px;padding:6px 5px;font-size:12px;font-weight:700}
+.workspace-tab__icon{
+  width:27px;height:27px;border-radius:8px;
+  background:#f1ece6;color:#756b65;
+}
+.workspace-tab.is-active .workspace-tab__icon{background:#fff0ed;color:var(--kp-red)}
+.workspace-tab__more{width:25px;height:30px;border-radius:8px}
+.workspace-tabs__add,.workspace-tabs__overflow{
+  width:38px;height:38px;border-radius:11px;
+  border-color:#e5dcd4;background:#fff;color:#383139;
+}
+.workspace-tabs__add{background:var(--kp-red);border-color:var(--kp-red);color:#fff}
+.workspace-tabs__add:hover,.workspace-tabs__add[aria-expanded=true]{background:#df2c1b;border-color:#df2c1b;color:#fff}
+.workspace-tabs__overflow:hover,.workspace-tabs__overflow[aria-expanded=true]{background:#fff0ed}
+.workspace-tabs__popup,.workspace-tabs__context{
+  border-color:#e6ddd5;border-radius:15px;background:#fff;
+  box-shadow:0 22px 60px rgba(21,19,26,.16);
+}
+.workspace-tabs__popup button,.workspace-tabs__context button{min-height:40px;border-radius:9px;font-size:12px}
+.workspace-tabs__popup button span{width:26px;height:26px;border-radius:8px}
+html[data-theme="dark"] .workspace-tabs{background:rgba(21,19,26,.97);border-color:#403744}
+html[data-theme="dark"] .workspace-tabs__caption{background:rgba(255,90,70,.1);border-color:rgba(255,90,70,.25);color:#ff8878}
+html[data-theme="dark"] .workspace-tab.is-active{background:#201c24}
+html[data-theme="dark"] .workspace-tab__icon{background:#302936;color:#b7aab7}
+html[data-theme="dark"] .workspace-tab.is-active .workspace-tab__icon{background:#402722;color:#ff8878}
+html[data-theme="dark"] .workspace-tabs__add{background:#ff5a46;border-color:#ff5a46;color:#fff}
+html[data-theme="dark"] .workspace-tabs__popup,html[data-theme="dark"] .workspace-tabs__context{background:#201c24;border-color:#514656}
+@media(max-width:800px){
+  .workspace-tabs__inner{width:calc(100% - 24px);min-height:64px;gap:9px}
+  .workspace-tabs__caption{padding:0 9px;font-size:8px;letter-spacing:.08em}
+  .workspace-tabs__list{gap:4px}
+  .workspace-tab{max-width:175px;min-height:40px}
+  .workspace-tab__open{font-size:11px;gap:6px}
+  .workspace-tab__drag{width:12px}
+}
+@media(max-width:540px){
+  .workspace-tabs__inner{width:calc(100% - 16px);gap:6px;min-height:60px}
+  .workspace-tabs__caption{display:flex;padding:0 7px;font-size:7px;letter-spacing:.04em;max-width:86px;white-space:normal;text-align:center;line-height:1.25}
+  .workspace-tabs__list{gap:3px;padding-block:7px}
+  .workspace-tab{max-width:132px;min-height:38px;padding-inline:3px}
+  .workspace-tab__drag{width:10px}
+  .workspace-tab__open{font-size:10px;gap:5px;padding-inline:2px}
+  .workspace-tab__icon{width:23px;height:23px}
+  .workspace-tab__more{width:18px}
+  .workspace-tabs__add,.workspace-tabs__overflow{width:31px;height:31px}
+}

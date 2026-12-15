@@ -5,7 +5,7 @@ import {query} from "@/lib/db";
 
 export const dynamic="force-dynamic";
 const workspaceSchema=z.enum(["storefront","admin"]);
-const storefrontPaths=["/","/catalogue","/conseils","/equipe","/compte","/compte/profil","/panier","/reference"] as const;
+const storefrontPaths=["/","/catalogue","/equipe","/compte","/compte/profil","/panier","/reference"] as const;
 const adminPaths=["/admin","/admin/produits","/admin/stocks","/admin/commandes","/admin/clients","/admin/vehicules","/admin/atelier","/admin/paiements","/admin/factures","/admin/demandes","/admin/rendez-vous","/admin/categories","/admin/fournisseurs","/admin/equivalences","/admin/references","/admin/equipe","/admin/depenses"] as const;
 const tabSchema=z.object({
   id:z.string().min(1).max(80),
