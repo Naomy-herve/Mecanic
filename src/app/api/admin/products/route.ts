@@ -20,6 +20,7 @@ const schema = z.object({
   origin: z.string().trim().max(120).nullable().optional(),
   condition: z.enum(["new", "used", "refurbished"]).default("new"),
   imageUrl: z.string().trim().url(),
+  imageUrls: z.array(z.string().trim().url()).min(1).max(10).optional(),
   manufacturer: z.string().trim().max(120).nullable().optional(),
   manufacturerPartNumber: z.string().trim().max(120).nullable().optional(),
   oemReference: z.string().trim().max(120).nullable().optional(),
@@ -29,7 +30,7 @@ export async function GET() {
   if (!await requireStaff("seller","mechanic","storekeeper","accountant")) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   try {
     await releaseExpiredStockReservations();
-    const result = await query("SELECT p.*,c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC LIMIT 200");
+    const result = await query("SELECT p.*,c.name AS category_name,COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.sort_order,pi.created_at) FROM product_images pi WHERE pi.product_id=p.id),CASE WHEN p.image_url IS NOT NULL THEN json_build_array(p.image_url) ELSE '[]'::json END) AS gallery_images FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC LIMIT 200");
     return NextResponse.json({ products: result.rows });
   } catch {
     return NextResponse.json({ error: "Chargement des pièces impossible." }, { status: 500 });
@@ -42,13 +43,17 @@ export async function POST(req: Request) {
   let client: import("pg").PoolClient | undefined;
   try {
     const data = schema.parse(await req.json());
+    const images = data.imageUrls?.length ? data.imageUrls : [data.imageUrl];
     client = await db.connect();
     await client.query("BEGIN");
     const inserted = await client.query(
       "INSERT INTO products(sku,name,slug,description,category_id,price,currency,stock_quantity,minimum_stock,purchase_price,tax_rate,warranty_months,origin,condition,image_url,manufacturer,manufacturer_part_number,oem_reference) VALUES($1,$2,$3,$4,$5,$6,$7,0,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id,sku,name,slug,stock_quantity",
-      [data.sku,data.name,data.slug,data.description,data.categoryId || null,data.price,data.currency,data.minimumStock,data.purchasePrice ?? null,data.taxRate ?? null,data.warrantyMonths ?? null,data.origin || null,data.condition,data.imageUrl || null,data.manufacturer || null,data.manufacturerPartNumber || null,data.oemReference || null]
+      [data.sku,data.name,data.slug,data.description,data.categoryId || null,data.price,data.currency,data.minimumStock,data.purchasePrice ?? null,data.taxRate ?? null,data.warrantyMonths ?? null,data.origin || null,data.condition,images[0],data.manufacturer || null,data.manufacturerPartNumber || null,data.oemReference || null]
     );
     const product = inserted.rows[0];
+    for (const [index, imageUrl] of images.entries()) {
+      await client.query("INSERT INTO product_images(product_id,image_url,sort_order,is_primary) VALUES($1,$2,$3,$4)", [product.id,imageUrl,index,index===0]);
+    }
     if (data.stockQuantity > 0) {
       await client.query("UPDATE products SET stock_quantity=$1 WHERE id=$2", [data.stockQuantity, product.id]);
       await client.query(
@@ -80,6 +85,7 @@ export async function PATCH(req: Request) {
     const body = await req.json();
     const id = z.uuid().parse(body.id);
     const data = schema.parse(body.product);
+    const images = data.imageUrls?.length ? data.imageUrls : [data.imageUrl];
     client = await db.connect();
     await client.query("BEGIN");
     const current = await client.query("SELECT id,stock_quantity FROM products WHERE id=$1 FOR UPDATE", [id]);
@@ -98,6 +104,10 @@ export async function PATCH(req: Request) {
       "UPDATE products SET sku=$1,name=$2,slug=$3,description=$4,category_id=$5,price=$6,currency=$7,minimum_stock=$8,purchase_price=$9,tax_rate=$10,warranty_months=$11,origin=$12,condition=$13,image_url=$14,manufacturer=$15,manufacturer_part_number=$16,oem_reference=$17,updated_at=now() WHERE id=$18 RETURNING id,sku,name,slug,stock_quantity",
       [data.sku,data.name,data.slug,data.description,data.categoryId || null,data.price,data.currency,data.minimumStock,data.purchasePrice ?? null,data.taxRate ?? null,data.warrantyMonths ?? null,data.origin || null,data.condition,data.imageUrl || null,data.manufacturer || null,data.manufacturerPartNumber || null,data.oemReference || null,id]
     );
+    await client.query("DELETE FROM product_images WHERE product_id=$1", [id]);
+    for (const [index, imageUrl] of images.entries()) {
+      await client.query("INSERT INTO product_images(product_id,image_url,sort_order,is_primary) VALUES($1,$2,$3,$4)", [id,imageUrl,index,index===0]);
+    }
     await client.query(
       "INSERT INTO audit_logs(actor_id,action,entity_type,entity_id,before_data,after_data,reason) VALUES($1,'update','product',$2,$3::jsonb,$4::jsonb,$5)",
       [actor.id,id,JSON.stringify(current.rows[0]),JSON.stringify({...updated.rows[0],minimum_stock:data.minimumStock}),"Modification de la fiche produit"]
