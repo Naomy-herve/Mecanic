@@ -84,6 +84,7 @@ export function WorkspaceTabs(){
   const options=workspace==="admin"?ADMIN_OPTIONS:STOREFRONT_OPTIONS;
   const [tabs,setTabs]=useState<Tab[]>(DEFAULTS.storefront);
   const [loaded,setLoaded]=useState(false);
+  const [loadedWorkspace,setLoadedWorkspace]=useState<Workspace|null>(null);
   const [authenticated,setAuthenticated]=useState(false);
   const [addOpen,setAddOpen]=useState(false);
   const [overflowOpen,setOverflowOpen]=useState(false);
@@ -113,6 +114,7 @@ export function WorkspaceTabs(){
             setTabs(saved?validTabs(JSON.parse(saved),workspace):DEFAULTS[workspace]);
           }catch{setTabs(DEFAULTS[workspace]);}
         }
+        setLoadedWorkspace(workspace);
         setLoaded(true);
       })
       .catch(()=>{
@@ -122,13 +124,14 @@ export function WorkspaceTabs(){
           const saved=localStorage.getItem(storageKey(workspace));
           setTabs(saved?validTabs(JSON.parse(saved),workspace):DEFAULTS[workspace]);
         }catch{setTabs(DEFAULTS[workspace]);}
+        setLoadedWorkspace(workspace);
         setLoaded(true);
       });
     return()=>{cancelled=true;};
   },[workspace]);
 
   useEffect(()=>{
-    if(!loaded)return;
+    if(!loaded||loadedWorkspace!==workspace)return;
     try{localStorage.setItem(storageKey(workspace),JSON.stringify(tabs));}catch{}
     if(!authenticated)return;
     const timer=window.setTimeout(()=>{
@@ -138,7 +141,7 @@ export function WorkspaceTabs(){
       }).catch(()=>{});
     },550);
     return()=>window.clearTimeout(timer);
-  },[tabs,loaded,authenticated,workspace]);
+  },[tabs,loaded,loadedWorkspace,authenticated,workspace]);
 
   useEffect(()=>{
     const close=()=>setContext(null);
