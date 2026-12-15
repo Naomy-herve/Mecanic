@@ -18,3 +18,7 @@ INSERT INTO categories(name,slug,description) VALUES('Moteur','moteur','Pièces 
 -- Authentication abuse prevention
 CREATE TABLE IF NOT EXISTS auth_attempts (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),email TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS auth_attempts_email_created_idx ON auth_attempts(email,created_at DESC);
+
+-- Per-user customizable navigation preferences (added by migration 20261215_user_navigation_tabs).
+CREATE TABLE IF NOT EXISTS user_navigation_tabs (user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, workspace TEXT NOT NULL CHECK (workspace IN ('storefront','admin')), tabs JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(tabs)='array'), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(user_id,workspace));
+CREATE INDEX IF NOT EXISTS user_navigation_tabs_updated_idx ON user_navigation_tabs(updated_at DESC);
