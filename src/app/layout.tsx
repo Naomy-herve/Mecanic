@@ -3,6 +3,7 @@ import "./globals.css";
 import "./story-home.css";
 import "./theme.css";
 import { SiteHeader } from "@/components/site-header";
+import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { SiteFooter } from "@/components/site-footer";
 
 const siteUrl = "https://kia-piece-naomy-herve.vercel.app";
@@ -80,6 +81,7 @@ export default function RootLayout({
           Passer au contenu
         </a>
         <SiteHeader />
+        <WorkspaceTabs />
         <div id="main-content" tabIndex={-1}>
           {children}
         </div>
