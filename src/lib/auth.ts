@@ -13,7 +13,7 @@ export async function getSession():Promise<User|null>{const token=(await cookies
 export async function requireAdmin():Promise<User|null>{
  const session=await getSession();if(!session)return null;
  try{
-  const result=await query<{id:string;email:string;role:"customer"|"admin"}>("SELECT id,email,role FROM users WHERE id=$1 LIMIT 1",[session.id]);
+  const result=await query<{id:string;email:string;role:"customer"|"admin";is_active:boolean}>("SELECT id,email,role,is_active FROM users WHERE id=$1 AND is_active=true,[session.id]);
   const current=result.rows[0];if(!current||current.email.toLowerCase()!==session.email.toLowerCase())return null;
   const configuredAdmin=process.env.KIA_ADMIN_EMAIL?.trim().toLowerCase();
   if(current.role!=="admin"&&(!configuredAdmin||current.email.toLowerCase()!==configuredAdmin))return null;
@@ -24,7 +24,7 @@ export async function requireAdmin():Promise<User|null>{
 export type StaffRole="seller"|"mechanic"|"storekeeper"|"accountant";
 export type StaffUser=User&{staffRoles:StaffRole[];isAdmin:boolean};
 
-/** Allows a staff member only when their role is assigned to the active garage. */
+/** Allows an active staff member only when their role is assigned to the active garage. */
 export async function requireStaff(...allowedRoles:StaffRole[]):Promise<StaffUser|null>{
  const session=await getSession();if(!session)return null;
  try{
