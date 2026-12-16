@@ -16,6 +16,9 @@ export default function AdminCustomers() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [sort, setSort] = useState<"recent" | "name" | "orders">("recent");
+  const [page, setPage] = useState(1);
+  const pageSize = 15;
 
   useEffect(() => {
     let active = true;
@@ -42,10 +45,14 @@ export default function AdminCustomers() {
     const term = search.trim().toLocaleLowerCase("fr");
     if (!term) return rows;
     return rows.filter((customer) =>
-      [customer.full_name, customer.email, customer.phone || ""]
+      !term || [customer.full_name, customer.email, customer.phone || ""]
         .some((value) => value.toLocaleLowerCase("fr").includes(term))
-    );
-  }, [rows, search]);
+    ).sort((a,b) => sort === "name" ? a.full_name.localeCompare(b.full_name,"fr") : sort === "orders" ? b.order_count-a.order_count : new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+  }, [rows, search, sort]);
+
+  useEffect(() => { setPage(1); }, [search, sort]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <main className="page-shell">
@@ -82,7 +89,7 @@ export default function AdminCustomers() {
                 <tr><th>Client</th><th>E-mail</th><th>Téléphone</th><th>Commandes</th><th>Inscription</th></tr>
               </thead>
               <tbody>
-                {filtered.map((customer) => (
+                {visible.map((customer) => (
                   <tr key={customer.id}>
                     <td>{customer.full_name}</td>
                     <td><a href={"mailto:" + encodeURIComponent(customer.email)}>{customer.email}</a></td>
