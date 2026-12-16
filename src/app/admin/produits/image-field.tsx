@@ -21,16 +21,12 @@ export default function ProductImageField({defaultValue="",defaultImages=[]}:{de
     }
     setUploading(true);
     try {
-      const added: string[] = [];
-      const previewMap: Record<string,string> = {};
       for (const file of files) {
         const form = new FormData();
         form.append("file",file);
         const response = await fetch("/api/admin/media",{method:"POST",body:form});
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Téléversement impossible.");
-        added.push(data.imageUrl as string);
-        previewMap[data.imageUrl as string] = data.previewUrl as string;
         // Persist each successful upload immediately so a later failure cannot
         // leave already-uploaded draft images disconnected from the form.
         setValue(current => [...current.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),data.imageUrl as string].join("\n"));
