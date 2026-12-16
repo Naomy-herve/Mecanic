@@ -45,7 +45,18 @@ export default function AdminCategories() {
     const values = new FormData(form);
     const name = String(values.get("name") || "").trim();
     const typedSlug = String(values.get("slug") || "").trim();
-    const category = { name, slug: typedSlug || makeSlug(name), description: String(values.get("description") || "").trim() };
+    if (/^https?:\/\//i.test(typedSlug)) {
+      setError("Vous avez saisi une URL dans le champ « Identifiant URL ». Ce champ attend un texte comme « alternateur-sans-balais », pas une adresse de photo. Pour enregistrer une photo et les caractéristiques techniques, ouvrez « Produits & inventaire » et créez ou modifiez la fiche de la pièce.");
+      setSaving(false);
+      return;
+    }
+    const slug = typedSlug ? makeSlug(typedSlug) : makeSlug(name);
+    if (slug.length < 2 || slug.length > 100) {
+      setError("Identifiant URL invalide. Utilisez au moins 2 caractères : lettres, chiffres et tirets.");
+      setSaving(false);
+      return;
+    }
+    const category = { name, slug, description: String(values.get("description") || "").trim() };
     try {
       const response = await fetch("/api/admin/categories", {
         method: editing ? "PATCH" : "POST",
@@ -95,9 +106,9 @@ export default function AdminCategories() {
         <h2>{editing ? "Modifier la catégorie" : "Ajouter une catégorie"}</h2>
         <div className="form-grid">
           <div className="field"><label htmlFor="category-name">Nom</label><input id="category-name" name="name" key={editing?.id || "new"} defaultValue={editing?.name || ""} required minLength={2} maxLength={100} /></div>
-          <div className="field"><label htmlFor="category-slug">URL (slug)</label><input id="category-slug" name="slug" key={(editing?.id || "new") + "-slug"} defaultValue={editing?.slug || ""} maxLength={100} placeholder="ex. freinage" /></div>
+          <div className="field"><label htmlFor="category-slug">Identifiant URL (slug)</label><input id="category-slug" name="slug" key={(editing?.id || "new") + "-slug"} defaultValue={editing?.slug || ""} maxLength={100} placeholder="ex. alternateur-sans-balais" aria-describedby="category-slug-help" /><small id="category-slug-help" className="muted">Laissez vide pour le générer depuis le nom. Lettres, chiffres et tirets uniquement. Ne collez pas de lien de photo ici.</small></div>
         </div>
-        <div className="field"><label htmlFor="category-description">Description</label><textarea id="category-description" name="description" key={(editing?.id || "new") + "-description"} defaultValue={editing?.description || ""} maxLength={500} /></div>
+        <div className="field"><label htmlFor="category-description">Description de la catégorie</label><textarea id="category-description" name="description" key={(editing?.id || "new") + "-description"} defaultValue={editing?.description || ""} maxLength={500} aria-describedby="category-description-help" /><small id="category-description-help" className="muted">Décrivez la famille de pièces en 500 caractères maximum. Les caractéristiques, références et photos d’un alternateur précis doivent être ajoutées dans sa fiche « Produits & inventaire ».</small></div>
         <div style={{ display: "flex", gap: 10 }}>
           <button className="btn btn-primary" disabled={saving}>{saving ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Créer la catégorie"}</button>
           {editing && <button type="button" className="btn btn-outline" disabled={saving} onClick={() => setEditing(null)}>Annuler</button>}
