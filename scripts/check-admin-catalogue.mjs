@@ -8,12 +8,13 @@ const checks = [
   ["product editing validates its category", "src/app/api/admin/products/route.ts", "class InvalidCategoryError"],
   ["CSV import detects French semicolon delimiters", "src/app/api/admin/products/import/route.ts", "semicolon>comma"],
   ["photo upload preserves each successful file immediately", "src/app/admin/produits/image-field.tsx", "setValue(current => [...current.split"],
+  ["admin product list is not silently capped at 200 rows", "src/app/api/admin/products/route.ts", "ORDER BY p.created_at DESC LIMIT 200"],
 ];
 
 let failures = 0;
 for (const [label, path, expected] of checks) {
   const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
-  const passed = source.includes(expected);
+  const passed = label.startsWith("admin product list") ? !source.includes(expected) : source.includes(expected);
   console.log((passed ? "PASS " : "FAIL ") + label);
   if (!passed) failures++;
 }
