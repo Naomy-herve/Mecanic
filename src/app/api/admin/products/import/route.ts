@@ -25,11 +25,27 @@ const rowSchema=z.object({
  oemReference:z.string().max(120)
 });
 function parseCSV(input:string){
- const rows:string[][]=[];let row:string[]=[],field="",quoted=false;
- for(let i=0;i<input.length;i++){const ch=input[i];if(quoted){if(ch==='"'&&input[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}else if(ch==='"'&&field.length===0)quoted=true;else if(ch===","){row.push(field);field="";}else if(ch==="\n"){row.push(field);rows.push(row);row=[];field="";}else if(ch!=="\r")field+=ch;}
- if(quoted)throw new Error("CSV invalide : guillemet non fermé.");
- if(field.length||row.length){row.push(field);rows.push(row);}
- return rows.filter(r=>r.some(v=>v.trim()!==""));
+  const firstLine=input.split(/\r?\n/,1)[0]||"";
+  let comma=0,semicolon=0,tab=0,quotedHeader=false;
+  for(let i=0;i<firstLine.length;i++){
+   const ch=firstLine[i];
+   if(ch==='"'&&firstLine[i+1]==='"'){i++;continue;}
+   if(ch==='"'){quotedHeader=!quotedHeader;continue;}
+   if(!quotedHeader){if(ch===",")comma++;else if(ch===";")semicolon++;else if(ch==="\t")tab++;}
+  }
+  const delimiter=semicolon>comma&&semicolon>=tab?";":tab>comma&&tab>semicolon?"\t":",";
+  const rows:string[][]=[];let row:string[]=[],field="",quoted=false;
+  for(let i=0;i<input.length;i++){
+   const ch=input[i];
+   if(quoted){if(ch==='"'&&input[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
+   else if(ch==='"'&&field.length===0)quoted=true;
+   else if(ch===delimiter){row.push(field);field="";}
+   else if(ch==="\n"){row.push(field);rows.push(row);row=[];field="";}
+   else if(ch!=="\r")field+=ch;
+  }
+  if(quoted)throw new Error("CSV invalide : guillemet non fermé.");
+  if(field.length||row.length){row.push(field);rows.push(row);}
+  return rows.filter(r=>r.some(v=>v.trim()!==""));
 }
 const slugify=(v:string)=>v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"").slice(0,180);
 export async function POST(req:Request){
