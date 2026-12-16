@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Product = { id: string; sku: string; name: string };
 type Reference = {
@@ -28,6 +28,8 @@ export default function ReferencesManager() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState("");
+  const [referenceSearch,setReferenceSearch]=useState("");
+  const [referenceStatus,setReferenceStatus]=useState<"all"|"confirmed"|"to_verify"|"obsolete">("all");
 
   const loadProducts = useCallback(async () => {
     try {
@@ -60,6 +62,7 @@ export default function ReferencesManager() {
 
   useEffect(() => { void loadProducts(); }, [loadProducts]);
   useEffect(() => { void loadReferences(productId); }, [loadReferences, productId]);
+  const visibleItems=useMemo(()=>{const term=referenceSearch.trim().toLocaleLowerCase("fr");return items.filter(item=>(referenceStatus==="all"||item.status===referenceStatus)&&(!term||[item.reference,item.reference_type,item.manufacturer||"",item.source||""].some(value=>value.toLocaleLowerCase("fr").includes(term))));},[items,referenceSearch,referenceStatus]);
 
   async function add(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -140,12 +143,12 @@ export default function ReferencesManager() {
         </form>
       </section>
 
-      <h2 style={{ marginTop: 30 }}>Références enregistrées</h2>
+      <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",alignItems:"center"}}><h2 style={{ marginTop: 30 }}>Références enregistrées</h2><p className="muted">{visibleItems.length} résultat(s) sur {items.length}</p></div><section className="reference-toolbar" aria-label="Recherche et filtres des références"><label className="field"><span>Rechercher</span><input type="search" value={referenceSearch} onChange={e=>setReferenceSearch(e.target.value)} placeholder="Référence, fabricant ou source…"/></label><label className="field"><span>Statut</span><select value={referenceStatus} onChange={e=>setReferenceStatus(e.target.value as typeof referenceStatus)}><option value="all">Tous</option><option value="confirmed">Confirmées</option><option value="to_verify">À vérifier</option><option value="obsolete">Obsolètes</option></select></label></section>
       {loading ? <p className="muted" aria-live="polite">Chargement…</p> : (
         <div className="table-wrap">
           <table>
             <thead><tr><th>Référence</th><th>Type</th><th>Fabricant</th><th>Source</th><th>Statut</th><th>Action</th></tr></thead>
-            <tbody>{items.map(item => (
+            <tbody>{visibleItems.map(item => (
               <tr key={item.id}>
                 <td>{item.reference}</td><td>{typeLabel[item.reference_type]}</td><td>{item.manufacturer || "—"}</td><td>{item.source || "—"}</td>
                 <td>{statusLabel[item.status]}{item.verified_at ? <small className="muted"> · {new Date(item.verified_at).toLocaleDateString("fr-FR")}</small> : null}</td>
@@ -157,7 +160,7 @@ export default function ReferencesManager() {
               </tr>
             ))}</tbody>
           </table>
-          {!items.length && <p className="muted" style={{ padding: 18 }}>Aucune référence enregistrée pour cette pièce.</p>}
+          {!visibleItems.length && <p className="muted" style={{ padding: 18 }}>{items.length?"Aucune référence ne correspond aux filtres.":"Aucune référence enregistrée pour cette pièce."}</p>}
         </div>
       )}
     </div>
