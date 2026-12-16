@@ -121,5 +121,6 @@ export default function EquivalentsManager() {
         <tbody>{visibleItems.map((item) => <tr key={item.id}><td>{item.sku}</td><td>{item.name}</td><td>{item.verified ? "Vérifiée" : "À vérifier"}</td><td>{item.notes || "—"}</td><td><button className="btn btn-outline" type="button" disabled={deletingId !== null || saving} onClick={() => void remove(item.id)}>{deletingId === item.id ? "Suppression…" : "Retirer"}</button></td></tr>)}</tbody>
       </table>{!visibleItems.length && <p className="muted" style={{ padding: 18 }}>{items.length?"Aucune équivalence ne correspond aux filtres.":"Aucune équivalence enregistrée pour cette pièce."}</p>}</div>
     )}
-    <style jsx>{`.equivalent-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(160px,1fr);gap:12px;margin:12px 0 18px}.equivalent-toolbar .field{margin:0}@media(max-width:620px){.equivalent-toolbar{grid-template-columns:1fr}}`}</style>\n  </div>;
+    <style jsx>{`.equivalent-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(160px,1fr);gap:12px;margin:12px 0 18px}.equivalent-toolbar .field{margin:0}@media(max-width:620px){.equivalent-toolbar{grid-template-columns:1fr}}`}</style>
+  </div>;
 }
