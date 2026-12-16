@@ -209,6 +209,7 @@ export default function AdminVehicles() {
           <div><h2>Compatibilités enregistrées</h2><p className="muted">{visibleCompatibilities.length} association(s) affichée(s) sur {compatibilities.length}</p></div>
           <button className="btn btn-outline" type="button" onClick={() => void load()} disabled={loading}>{loading ? "Chargement…" : "Actualiser"}</button>
         </div>
+        <section className="vehicle-admin-toolbar" aria-label="Recherche et filtres des compatibilités"><label className="field"><span>Rechercher</span><input type="search" value={compatSearch} onChange={e=>setCompatSearch(e.target.value)} placeholder="SKU, pièce, modèle, moteur, source…"/></label><label className="field"><span>Statut</span><select value={compatStatus} onChange={e=>setCompatStatus(e.target.value as typeof compatStatus)}><option value="all">Tous</option><option value="confirmed">Confirmées</option><option value="to_verify">À vérifier</option><option value="incompatible">Incompatibles</option></select></label></section>
         {loading ? <p className="muted" aria-live="polite">Chargement des données…</p> : (
           <div className="table-wrap">
             <table>
@@ -228,7 +229,7 @@ export default function AdminVehicles() {
           </div>
         )}
 
-        <h2 style={{ marginTop: 35 }}>Véhicules enregistrés</h2><section className="vehicle-admin-toolbar" aria-label="Recherche des véhicules"><label className="field"><span>Rechercher un véhicule</span><input type="search" value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} placeholder="Modèle, moteur, génération ou année…"/></label><p className="muted" aria-live="polite">{visibleVehicles.length} véhicule(s) affiché(s) sur {rows.length}</p></section>
+        <h2 style={{ marginTop: 35 }}>Véhicules enregistrés</h2><section className="vehicle-admin-toolbar" aria-label="Recherche des véhicules"><label className="field"><span>Rechercher un véhicule</span><input type="search" value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} placeholder="Modèle, moteur, génération ou année…"/></label><p className="muted" aria-live="polite">{visibleVehicles.length} véhicule(s) affiché(s) sur {rows.length}</p></section><section className="vehicle-admin-toolbar" aria-label="Recherche des véhicules"><label className="field"><span>Rechercher un véhicule</span><input type="search" value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} placeholder="Modèle, moteur, génération ou année…"/></label><p className="muted" aria-live="polite">{visibleVehicles.length} véhicule(s) affiché(s) sur {rows.length}</p></section>
         {loading ? <p className="muted">Chargement des véhicules…</p> : (
           <div className="table-wrap">
             <table>
@@ -244,6 +245,7 @@ export default function AdminVehicles() {
           </div>
         )}
       </div>
+      <style jsx>{`.vehicle-admin-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(170px,1fr);gap:12px;margin:12px 0 18px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);align-items:end}.vehicle-admin-toolbar .field{margin:0}@media(max-width:640px){.vehicle-admin-toolbar{grid-template-columns:1fr}}`}</style>
     </main>
   );
 }
