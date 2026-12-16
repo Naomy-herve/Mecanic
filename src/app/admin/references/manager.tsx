@@ -163,6 +163,7 @@ export default function ReferencesManager() {
           {!visibleItems.length && <p className="muted" style={{ padding: 18 }}>{items.length?"Aucune référence ne correspond aux filtres.":"Aucune référence enregistrée pour cette pièce."}</p>}
         </div>
       )}
+      <style jsx>{`.reference-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(160px,1fr);gap:12px;margin:12px 0 18px}.reference-toolbar .field{margin:0}@media(max-width:620px){.reference-toolbar{grid-template-columns:1fr}}`}</style>
     </div>
   );
 }
