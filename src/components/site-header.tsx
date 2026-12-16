@@ -15,11 +15,11 @@ export function SiteHeader() {
   const locale = pathname.startsWith("/en") ? "en" : pathname.startsWith("/it") ? "it" : "fr";
   const t = labels[locale];
   const home = locale === "fr" ? "/" : "/" + locale;
-  const navigation = (
+  const mobileNavigation = (
     <>
+      <Link href={home}>Accueil</Link>
       <Link href="/catalogue">{t.catalogue}</Link>
-      <Link href={home + "#compatibilite"}>{t.method}</Link>
-      <Link href={home + "#contact"}>{t.contact}</Link>
+      <Link href="/equipe">Équipe</Link>
       <Link href="/compte">{t.account}</Link>
     </>
   );
@@ -31,7 +31,6 @@ export function SiteHeader() {
           <img className="brand-logo" src="/images/kia-hyundai-mark.svg" alt="Logo Kia K5 et Hyundai Sonata" width="64" height="64" />
           <span className="brand-copy"><strong className="brand-name">Kia pièce</strong><span className="brand-slogan">{locale === "en" ? "Boost your car with the right parts" : locale === "it" ? "Dai slancio alla tua auto con i ricambi giusti" : "Boostez votre Voiture avec les bonne Pièce"}</span></span>
         </Link>
-        <nav className="main-nav" aria-label={t.nav}>{navigation}</nav>
         <div className="nav-actions">
           <ThemeToggle />
           <Link className="cart-link" href="/panier">{t.cart} ↗</Link>
@@ -42,7 +41,7 @@ export function SiteHeader() {
         </nav>
         <details className="mobile-menu">
           <summary aria-label={t.openMenu}>{t.menu}</summary>
-          <nav aria-label={t.mobile}>{navigation}</nav>
+          <nav className="main-nav" aria-label={t.mobile}>{mobileNavigation}</nav>
           <div className="mobile-language-links"><Link href="/">FR</Link><Link href="/en">EN</Link><Link href="/it">IT</Link></div>
         </details>
       </div>
