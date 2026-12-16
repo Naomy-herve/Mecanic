@@ -15,6 +15,14 @@ export function SiteHeader() {
   const locale = pathname.startsWith("/en") ? "en" : pathname.startsWith("/it") ? "it" : "fr";
   const t = labels[locale];
   const home = locale === "fr" ? "/" : "/" + locale;
+  const mobileNavigation = (
+    <>
+      <Link href={home}>Accueil</Link>
+      <Link href="/catalogue">{t.catalogue}</Link>
+      <Link href="/equipe">Équipe</Link>
+      <Link href="/compte">{t.account}</Link>
+    </>
+  );
 
   return (
     <header className="site-header">
@@ -31,6 +39,11 @@ export function SiteHeader() {
         <nav className="header-languages" aria-label="Language / Lingua / Langue">
           <Link href="/">FR</Link><Link href="/en">EN</Link><Link href="/it">IT</Link>
         </nav>
+        <details className="mobile-menu">
+          <summary aria-label={t.openMenu}>{t.menu}</summary>
+          <nav className="main-nav" aria-label={t.mobile}>{mobileNavigation}</nav>
+          <div className="mobile-language-links"><Link href="/">FR</Link><Link href="/en">EN</Link><Link href="/it">IT</Link></div>
+        </details>
       </div>
     </header>
   );
