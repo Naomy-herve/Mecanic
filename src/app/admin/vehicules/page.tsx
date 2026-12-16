@@ -229,7 +229,7 @@ export default function AdminVehicles() {
           </div>
         )}
 
-        <h2 style={{ marginTop: 35 }}>Véhicules enregistrés</h2><section className="vehicle-admin-toolbar" aria-label="Recherche des véhicules"><label className="field"><span>Rechercher un véhicule</span><input type="search" value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} placeholder="Modèle, moteur, génération ou année…"/></label><p className="muted" aria-live="polite">{visibleVehicles.length} véhicule(s) affiché(s) sur {rows.length}</p></section><section className="vehicle-admin-toolbar" aria-label="Recherche des véhicules"><label className="field"><span>Rechercher un véhicule</span><input type="search" value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} placeholder="Modèle, moteur, génération ou année…"/></label><p className="muted" aria-live="polite">{visibleVehicles.length} véhicule(s) affiché(s) sur {rows.length}</p></section>
+        <h2 style={{ marginTop: 35 }}>Véhicules enregistrés</h2><section className="vehicle-admin-toolbar" aria-label="Recherche des véhicules"><label className="field"><span>Rechercher un véhicule</span><input type="search" value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} placeholder="Modèle, moteur, génération ou année…"/></label><p className="muted" aria-live="polite">{visibleVehicles.length} véhicule(s) affiché(s) sur {rows.length}</p></section>
         {loading ? <p className="muted">Chargement des véhicules…</p> : (
           <div className="table-wrap">
             <table>
