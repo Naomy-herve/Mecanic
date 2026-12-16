@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 
 const checks = [
   ["category slug removes Unicode accent marks", "src/app/admin/categories/page.tsx", "replace(/\\p{M}/gu"],
+  ["category form explains the slug format", "src/app/admin/categories/page.tsx", "alternateur-sans-balais"],
+  ["category form detects pasted image URLs", "src/app/admin/categories/page.tsx", "Vous avez saisi une URL dans le champ"],
+  ["category form separates category description from product specifications", "src/app/admin/categories/page.tsx", "Les caractéristiques, références et photos d’un alternateur précis"],
   ["public category API returns an explicit service error", "src/app/api/categories/route.ts", "status: 503"],
   ["admin category API implements GET, POST, PATCH and DELETE", "src/app/api/admin/categories/route.ts", "export async function DELETE"],
   ["product creation validates its category", "src/app/api/admin/products/route.ts", "await assertCategoryExists(client, data.categoryId);"],
