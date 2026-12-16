@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 
 type Product={id:string;sku:string;name:string;stock_quantity:number;reserved_quantity:number;currency:string};
 type Movement={id:string;movement_type:string;quantity:number;reason:string;created_at:string;sku:string;name:string};
@@ -16,6 +16,8 @@ export default function StockPage(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [success,setSuccess]=useState("");
+ const [movementSearch,setMovementSearch]=useState("");
+ const [movementType,setMovementType]=useState("all");
 
  const load=useCallback(async()=>{
   try{
@@ -29,6 +31,11 @@ export default function StockPage(){
   finally{setLoading(false);}
  },[]);
  useEffect(()=>{void load();},[load]);
+
+ const filteredMovements=useMemo(()=>{
+  const term=movementSearch.trim().toLocaleLowerCase("fr");
+  return rows.filter(m=>(movementType==="all"||m.movement_type===movementType)&&(!term||[m.sku,m.name,m.reason].some(v=>(v||"").toLocaleLowerCase("fr").includes(term))));
+ },[rows,movementSearch,movementType]);
 
  async function submit(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();if(busy)return;setBusy(true);setError("");setSuccess("");
@@ -88,6 +95,8 @@ export default function StockPage(){
   <h2>Réservations de stock</h2>
   <p className="muted">Les commandes en attente immobilisent temporairement les quantités pendant 24 heures. La confirmation transforme la réservation en vente ; l’annulation libère le stock.</p>
   <div className="table-wrap"><table><thead><tr><th>Commande</th><th>Client</th><th>Pièce</th><th>Quantité</th><th>État</th><th>Expiration</th></tr></thead><tbody>{reservations.map(r=><tr key={r.id}><td>{r.order_number||"—"}</td><td>{r.customer_name||"—"}</td><td>{r.sku} — {r.name}</td><td>{r.quantity}</td><td>{reservationLabels[r.status]||r.status}</td><td>{r.expires_at?new Date(r.expires_at).toLocaleString("fr-FR"):"—"}</td></tr>)}</tbody></table>{!loading&&!reservations.length&&<p className="muted" style={{padding:18}}>Aucune réservation de stock.</p>}</div>
-  <div className="table-wrap"><table><thead><tr><th>Pièce</th><th>Mouvement</th><th>Quantité</th><th>Motif</th><th>Date</th></tr></thead><tbody>{rows.map(m=><tr key={m.id}><td>{m.sku} — {m.name}</td><td>{labels[m.movement_type]||m.movement_type}</td><td>{m.quantity>0?"+":""}{m.quantity}</td><td>{m.reason}</td><td>{new Date(m.created_at).toLocaleString("fr-FR")}</td></tr>)}</tbody></table>{loading&&<p className="muted" style={{padding:18}}>Chargement…</p>}{!loading&&!rows.length&&<p className="muted" style={{padding:18}}>Aucun mouvement enregistré.</p>}</div>
- </div></main>;
+  <h2>Historique des mouvements</h2>
+  <section className="stock-history-tools" aria-label="Recherche et filtres des mouvements"><label className="field"><span>Rechercher dans l’historique</span><input type="search" value={movementSearch} onChange={e=>setMovementSearch(e.target.value)} placeholder="Pièce, SKU ou motif…"/></label><label className="field"><span>Type de mouvement</span><select value={movementType} onChange={e=>setMovementType(e.target.value)}><option value="all">Tous les types</option>{Object.entries(labels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><p className="muted" aria-live="polite">{filteredMovements.length} mouvement(s)</p></section>
+  <div className="table-wrap"><table><thead><tr><th>Pièce</th><th>Mouvement</th><th>Quantité</th><th>Motif</th><th>Date</th></tr></thead><tbody>{filteredMovements.map(m=><tr key={m.id}><td>{m.sku} — {m.name}</td><td>{labels[m.movement_type]||m.movement_type}</td><td>{m.quantity>0?"+":""}{m.quantity}</td><td>{m.reason}</td><td>{new Date(m.created_at).toLocaleString("fr-FR")}</td></tr>)}</tbody></table>{loading&&<p className="muted" style={{padding:18}}>Chargement…</p>}{!loading&&!filteredMovements.length&&<p className="muted" style={{padding:18}}>{rows.length?"Aucun mouvement ne correspond aux filtres.":"Aucun mouvement enregistré."}</p>}</div>
+ </div><style jsx>{`\n .stock-history-tools{display:grid;grid-template-columns:minmax(220px,2fr) minmax(180px,1fr) auto;align-items:end;gap:12px;margin:14px 0}\n .stock-history-tools .field{margin:0}\n @media(max-width:640px){.stock-history-tools{grid-template-columns:1fr}.stock-history-tools .field{width:100%}}\n `}</style></main>;
 }
