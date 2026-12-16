@@ -168,7 +168,9 @@ export async function PATCH(req: Request) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     if (error instanceof z.ZodError) return NextResponse.json({ error: "Données de pièce invalides." }, { status: 400 });
     if (error instanceof InvalidMediaError) return NextResponse.json({ error: error.message }, { status: 409 });
+    if (error instanceof InvalidCategoryError) return NextResponse.json({ error: error.message }, { status: 400 });
     if ((error as { code?: string }).code === "23505") return NextResponse.json({ error: "Cette référence ou ce slug existe déjà." }, { status: 409 });
+    if ((error as { code?: string }).code === "23503") return NextResponse.json({ error: "Une catégorie ou une donnée liée n’existe plus. Actualisez la page puis réessayez." }, { status: 400 });
     return NextResponse.json({ error: "Modification de la pièce impossible." }, { status: 500 });
   } finally {
     client?.release();
