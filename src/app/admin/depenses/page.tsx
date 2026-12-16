@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 type Row={id:string;category:string;description:string;amount:string;currency:string;expense_date:string;supplier_name:string|null};
 type Supplier={id:string;name:string};
 export default function Depenses(){
@@ -8,6 +8,9 @@ export default function Depenses(){
  const[error,setError]=useState("");
  const[success,setSuccess]=useState("");
  const[busy,setBusy]=useState(false);
+ const[search,setSearch]=useState("");
+ const[currencyFilter,setCurrencyFilter]=useState("all");
+ const[categoryFilter,setCategoryFilter]=useState("all");
  const load=useCallback(async()=>{
   try{
    const [r,s]=await Promise.all([fetch("/api/admin/expenses",{cache:"no-store"}),fetch("/api/admin/suppliers",{cache:"no-store"})]);
@@ -18,6 +21,8 @@ export default function Depenses(){
   }catch(e){setError(e instanceof Error?e.message:"Chargement impossible.");}
  },[]);
  useEffect(()=>{void load();},[load]);
+ const categories=useMemo(()=>Array.from(new Set(rows.map(x=>x.category))).sort((a,b)=>a.localeCompare(b,"fr")),[rows]);
+ const filtered=useMemo(()=>{const term=search.trim().toLocaleLowerCase("fr");return rows.filter(x=>(currencyFilter==="all"||x.currency===currencyFilter)&&(categoryFilter==="all"||x.category===categoryFilter)&&(!term||[x.description,x.category,x.supplier_name||""].some(v=>v.toLocaleLowerCase("fr").includes(term))));},[rows,search,currencyFilter,categoryFilter]);
  async function submit(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();setBusy(true);setError("");setSuccess("");
   const form=e.currentTarget;const f=new FormData(form);
@@ -46,6 +51,7 @@ export default function Depenses(){
     <button className="btn btn-primary" disabled={busy}>{busy?"Enregistrement…":"Enregistrer"}</button>
    </form>
   </section>
-  <div className="table-wrap"><table><thead><tr><th>Date</th><th>Catégorie</th><th>Description</th><th>Montant</th><th>Fournisseur</th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td>{new Date(x.expense_date).toLocaleDateString("fr-FR")}</td><td>{x.category}</td><td>{x.description}</td><td>{Number(x.amount).toLocaleString("fr-FR")} {x.currency}</td><td>{x.supplier_name||"—"}</td></tr>)}</tbody></table>{!rows.length&&<p className="muted" style={{padding:18}}>Aucune dépense enregistrée.</p>}</div>
- </div></main>;
+  <section className="expense-tools" aria-label="Recherche et filtres des dépenses"><label className="field"><span>Rechercher</span><input type="search" value={search} onChange={v=>setSearch(v.target.value)} placeholder="Description, catégorie, fournisseur…"/></label><label className="field"><span>Catégorie</span><select value={categoryFilter} onChange={v=>setCategoryFilter(v.target.value)}><option value="all">Toutes</option>{categories.map(x=><option key={x} value={x}>{x}</option>)}</select></label><label className="field"><span>Devise</span><select value={currencyFilter} onChange={v=>setCurrencyFilter(v.target.value)}><option value="all">Toutes</option><option value="MGA">MGA</option><option value="EUR">EUR</option><option value="USD">USD</option></select></label><p className="muted" aria-live="polite">{filtered.length} dépense(s)</p></section>
+  <div className="table-wrap"><table><thead><tr><th>Date</th><th>Catégorie</th><th>Description</th><th>Montant</th><th>Fournisseur</th></tr></thead><tbody>{filtered.map(x=><tr key={x.id}><td>{new Date(x.expense_date).toLocaleDateString("fr-FR")}</td><td>{x.category}</td><td>{x.description}</td><td>{Number(x.amount).toLocaleString("fr-FR")} {x.currency}</td><td>{x.supplier_name||"—"}</td></tr>)}</tbody></table>{!filtered.length&&<p className="muted" style={{padding:18}}>{rows.length?"Aucune dépense ne correspond aux filtres.":"Aucune dépense enregistrée."}</p>}</div>
+ </div><style jsx>{`\n .expense-tools{display:grid;grid-template-columns:minmax(220px,2fr) minmax(150px,1fr) minmax(130px,1fr) auto;align-items:end;gap:12px;margin:18px 0}\n .expense-tools .field{margin:0}\n @media(max-width:700px){.expense-tools{grid-template-columns:1fr}.expense-tools .field{width:100%}}\n `}</style></main>;
 }
