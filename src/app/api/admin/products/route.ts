@@ -73,7 +73,7 @@ export async function GET() {
   if (!await requireStaff("seller","mechanic","storekeeper","accountant")) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   try {
     await releaseExpiredStockReservations();
-    const result = await query("SELECT p.*,c.name AS category_name,COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.sort_order,pi.created_at) FROM product_images pi WHERE pi.product_id=p.id),CASE WHEN p.image_url IS NOT NULL THEN json_build_array(p.image_url) ELSE '[]'::json END) AS gallery_images FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC LIMIT 200");
+    const result = await query("SELECT p.*,c.name AS category_name,COALESCE((SELECT json_agg(pi.image_url ORDER BY pi.sort_order,pi.created_at) FROM product_images pi WHERE pi.product_id=p.id),CASE WHEN p.image_url IS NOT NULL THEN json_build_array(p.image_url) ELSE '[]'::json END) AS gallery_images FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC");
     return NextResponse.json({ products: result.rows });
   } catch {
     return NextResponse.json({ error: "Chargement des pièces impossible." }, { status: 500 });
