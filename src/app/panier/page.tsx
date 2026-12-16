@@ -11,6 +11,7 @@ export default function Cart() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [done,setDone]=useState("");
+  const [pendingRemove,setPendingRemove]=useState<CartItem|null>(null);
 
   useEffect(()=>{
     setItems(readCart());
@@ -63,6 +64,7 @@ export default function Cart() {
     {items.length===0?<div className="empty-state"><h3>Votre panier est vide</h3><p>Explorez le catalogue pour ajouter les pièces adaptées à votre Kia.</p><Link className="btn btn-primary" href="/catalogue">Voir le catalogue</Link></div>:
     <div className="contact-grid" style={{marginTop:25}}>
       <section><h2>Articles sélectionnés</h2>
+        {pendingRemove&&<div className="cart-remove-confirm" role="alertdialog" aria-labelledby="remove-cart-title" aria-describedby="remove-cart-description"><div><strong id="remove-cart-title">Retirer cette pièce du panier ?</strong><p id="remove-cart-description" className="muted">{pendingRemove.name} sera retirée de votre sélection.</p></div><div className="cart-remove-actions"><button type="button" className="btn btn-outline" onClick={()=>setPendingRemove(null)}>Annuler</button><button type="button" className="btn btn-primary" onClick={()=>{save(items.filter(i=>i.id!==pendingRemove.id));setPendingRemove(null);}}>Confirmer le retrait</button></div></div>}
         {items.map(x=><div className="cart-row" key={x.id}>
           <div><b>{x.name}</b><p className="muted">Réf. {x.sku}</p><span className="price">{money(x.price*x.quantity,x.currency)}</span></div>
           <div className="quantity">
@@ -70,7 +72,7 @@ export default function Cart() {
             <span aria-live="polite">{x.quantity}</span>
             <button type="button" aria-label={"Augmenter la quantité de "+x.name} disabled={x.quantity>=20} onClick={()=>save(items.map(i=>i.id===x.id?{...i,quantity:Math.min(20,i.quantity+1)}:i))}>+</button>
           </div>
-          <button type="button" className="btn btn-outline" onClick={()=>save(items.filter(i=>i.id!==x.id))}>Retirer</button>
+          <button type="button" className="btn btn-outline" onClick={()=>setPendingRemove(x)}>Retirer</button>
         </div>)}
         <h3 style={{textAlign:"right"}}>Total estimé : <span className="price">{mixedCurrency?"Devises différentes":money(total,items[0]?.currency||"MGA")}</span></h3>
         {mixedCurrency&&<p className="notice error" role="alert">Votre panier contient plusieurs devises. Retirez les articles dans une autre devise avant de commander.</p>}
