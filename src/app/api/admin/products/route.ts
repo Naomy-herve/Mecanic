@@ -32,6 +32,12 @@ const schema = z.object({
   oemReference: z.string().trim().max(120).nullable().optional(),
 });
 class InvalidMediaError extends Error {}
+class InvalidCategoryError extends Error {}
+async function assertCategoryExists(client: import("pg").PoolClient, categoryId: string | null | undefined) {
+  if (!categoryId) return;
+  const result = await client.query("SELECT id FROM categories WHERE id=$1 LIMIT 1", [categoryId]);
+  if (!result.rowCount) throw new InvalidCategoryError("La catégorie sélectionnée n'existe plus. Actualisez la liste des catégories puis réessayez.");
+}
 function mediaIds(images: string[]) {
   const ids = images.flatMap(url => {
     const match = url.match(/^\/api\/media\/([0-9a-f-]{36})$/i);
@@ -83,6 +89,7 @@ export async function POST(req: Request) {
     const images = data.imageUrls?.length ? data.imageUrls : [data.imageUrl];
     client = await db.connect();
     await client.query("BEGIN");
+    await assertCategoryExists(client, data.categoryId);
     const inserted = await client.query(
       "INSERT INTO products(sku,name,slug,description,category_id,price,currency,stock_quantity,minimum_stock,purchase_price,tax_rate,warranty_months,origin,condition,image_url,manufacturer,manufacturer_part_number,oem_reference) VALUES($1,$2,$3,$4,$5,$6,$7,0,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id,sku,name,slug,stock_quantity",
       [data.sku,data.name,data.slug,data.description,data.categoryId || null,data.price,data.currency,data.minimumStock,data.purchasePrice ?? null,data.taxRate ?? null,data.warrantyMonths ?? null,data.origin || null,data.condition,images[0],data.manufacturer || null,data.manufacturerPartNumber || null,data.oemReference || null]
@@ -109,7 +116,9 @@ export async function POST(req: Request) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     if (error instanceof z.ZodError) return NextResponse.json({ error: "Données de pièce invalides." }, { status: 400 });
     if (error instanceof InvalidMediaError) return NextResponse.json({ error: error.message }, { status: 409 });
+    if (error instanceof InvalidCategoryError) return NextResponse.json({ error: error.message }, { status: 400 });
     if ((error as { code?: string }).code === "23505") return NextResponse.json({ error: "Cette référence ou ce slug existe déjà." }, { status: 409 });
+    if ((error as { code?: string }).code === "23503") return NextResponse.json({ error: "Une catégorie ou une donnée liée n’existe plus. Actualisez la page puis réessayez." }, { status: 400 });
     return NextResponse.json({ error: "Création de la pièce impossible." }, { status: 500 });
   } finally {
     client?.release();
@@ -127,6 +136,7 @@ export async function PATCH(req: Request) {
     const images = data.imageUrls?.length ? data.imageUrls : [data.imageUrl];
     client = await db.connect();
     await client.query("BEGIN");
+    await assertCategoryExists(client, data.categoryId);
     const current = await client.query("SELECT id,stock_quantity FROM products WHERE id=$1 FOR UPDATE", [id]);
     if (!current.rowCount) {
       await client.query("ROLLBACK");
@@ -158,7 +168,9 @@ export async function PATCH(req: Request) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     if (error instanceof z.ZodError) return NextResponse.json({ error: "Données de pièce invalides." }, { status: 400 });
     if (error instanceof InvalidMediaError) return NextResponse.json({ error: error.message }, { status: 409 });
+    if (error instanceof InvalidCategoryError) return NextResponse.json({ error: error.message }, { status: 400 });
     if ((error as { code?: string }).code === "23505") return NextResponse.json({ error: "Cette référence ou ce slug existe déjà." }, { status: 409 });
+    if ((error as { code?: string }).code === "23503") return NextResponse.json({ error: "Une catégorie ou une donnée liée n’existe plus. Actualisez la page puis réessayez." }, { status: 400 });
     return NextResponse.json({ error: "Modification de la pièce impossible." }, { status: 500 });
   } finally {
     client?.release();
