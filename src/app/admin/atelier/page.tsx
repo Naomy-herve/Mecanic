@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 
 type Job={id:string;job_number:string;status:string;received_at:string;symptoms:string;diagnosis:string|null;recommendations:string|null;internal_notes:string|null;customer_approval_note:string|null;customer_name:string|null;customer_id:string|null;model:string|null;registration_number:string|null;mechanic_name:string|null;assigned_mechanic_id:string|null};
 type Product={id:string;sku:string;name:string;stock_quantity:number;reserved_quantity:number;price:string;is_active:boolean};
@@ -27,6 +27,9 @@ export default function WorkshopPage(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [success,setSuccess]=useState("");
+ const [jobSearch,setJobSearch]=useState("");
+ const [jobStatus,setJobStatus]=useState("all");
+ const [partSearch,setPartSearch]=useState("");
 
  const load=useCallback(async()=>{
   setError("");
@@ -81,6 +84,8 @@ export default function WorkshopPage(){
  }
 
  const eligibleJobs=rows.filter(j=>["approved","in_repair"].includes(j.status));
+ const filteredJobs=useMemo(()=>{const term=jobSearch.trim().toLocaleLowerCase("fr");return rows.filter(j=>(jobStatus==="all"||j.status===jobStatus)&&(!term||[j.job_number,j.customer_name||"",j.model||"",j.registration_number||"",j.symptoms,j.mechanic_name||""].some(v=>v.toLocaleLowerCase("fr").includes(term))));},[rows,jobSearch,jobStatus]);
+ const filteredParts=useMemo(()=>{const term=partSearch.trim().toLocaleLowerCase("fr");return parts.filter(p=>!term||[p.job_number,p.sku||"",p.description].some(v=>v.toLocaleLowerCase("fr").includes(term)));},[parts,partSearch]);
  const customerVehicles=vehicles.filter(v=>v.user_id===selectedCustomer);
  return <main className="page-shell"><div className="container">
   <div className="section-kicker">GESTION DU GARAGE</div><h1 className="page-title">Atelier et réparations</h1>
@@ -116,7 +121,7 @@ export default function WorkshopPage(){
   </section>
 
   <h2>Pièces consommées en atelier</h2>
-  <div className="table-wrap"><table><thead><tr><th>Dossier</th><th>Pièce</th><th>Quantité</th><th>Prix unitaire</th><th>Date</th></tr></thead><tbody>{parts.map(p=><tr key={p.id}><td>{p.job_number}</td><td>{p.sku||"—"} — {p.description}</td><td>{p.quantity}</td><td>{Number(p.unit_price).toLocaleString("fr-FR")}</td><td>{new Date(p.created_at).toLocaleDateString("fr-FR")}</td></tr>)}</tbody></table>{!loading&&!parts.length&&<p className="muted" style={{padding:18}}>Aucune pièce consommée.</p>}</div>
+  <div className="table-wrap"><table><thead><tr><th>Dossier</th><th>Pièce</th><th>Quantité</th><th>Prix unitaire</th><th>Date</th></tr></thead><tbody>{filteredParts.map(p=><tr key={p.id}><td>{p.job_number}</td><td>{p.sku||"—"} — {p.description}</td><td>{p.quantity}</td><td>{Number(p.unit_price).toLocaleString("fr-FR")}</td><td>{new Date(p.created_at).toLocaleDateString("fr-FR")}</td></tr>)}</tbody></table>{!loading&&!filteredParts.length&&<p className="muted" style={{padding:18}}>{parts.length?"Aucune pièce ne correspond à la recherche.":"Aucune pièce consommée."}</p>}</div>
 
   <h2>Dossiers de réparation</h2>
   <div className="stack">{rows.map(j=><article className="auth-card" key={j.id} style={{margin:"12px 0"}}>
@@ -131,6 +136,7 @@ export default function WorkshopPage(){
     <button className="btn btn-primary" type="submit">Enregistrer l’étape et les notes</button>
    </form>
   </article>)}</div>
-  {loading&&<p className="muted">Chargement…</p>}{!loading&&!rows.length&&<p className="muted">Aucun dossier atelier enregistré.</p>}
+  {loading&&<p className="muted">Chargement…</p>}{!loading&&!filteredJobs.length&&<p className="muted">{rows.length?"Aucun dossier ne correspond aux filtres.":"Aucun dossier atelier enregistré."}</p>}
+  <style jsx>{`.workshop-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(160px,1fr);gap:12px;margin:12px 0 18px;padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.workshop-toolbar .field{margin:0}@media(max-width:640px){.workshop-toolbar{grid-template-columns:1fr}}`}</style>
  </div></main>;
 }
