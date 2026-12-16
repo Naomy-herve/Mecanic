@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 
 type InquiryStatus="new"|"in_progress"|"resolved";
 type Inquiry={id:string;name:string;email:string;phone:string|null;subject:string;message:string;status:InquiryStatus;created_at:string};
@@ -10,6 +10,8 @@ export default function AdminInquiries(){
   const[rows,setRows]=useState<Inquiry[]>([]);
   const[error,setError]=useState("");
   const[busyId,setBusyId]=useState("");
+  const[search,setSearch]=useState("");
+  const[statusFilter,setStatusFilter]=useState("all");
   const load=useCallback(async()=>{
     try{
       const r=await fetch("/api/admin/inquiries",{cache:"no-store"});
@@ -21,6 +23,8 @@ export default function AdminInquiries(){
     }catch(e){setError(e instanceof Error?e.message:"Chargement impossible.");}
   },[]);
   useEffect(()=>{void load();},[load]);
+
+  const filteredRows=useMemo(()=>{const term=search.trim().toLocaleLowerCase("fr");return rows.filter(x=>(statusFilter==="all"||x.status===statusFilter)&&(!term||[x.name,x.email,x.phone||"",x.subject,x.message].some(v=>v.toLocaleLowerCase("fr").includes(term))));},[rows,search,statusFilter]);
 
   async function updateStatus(item:Inquiry,status:InquiryStatus){
     setBusyId(item.id);setError("");
@@ -48,6 +52,7 @@ export default function AdminInquiries(){
         {x.status==="new"&&<button className="btn btn-primary" disabled={busyId===x.id} onClick={()=>updateStatus(x,"in_progress")}>{busyId===x.id?"Enregistrement…":"Prendre en charge"}</button>}
         {x.status==="in_progress"&&<button className="btn btn-primary" disabled={busyId===x.id} onClick={()=>updateStatus(x,"resolved")}>{busyId===x.id?"Enregistrement…":"Marquer comme résolue"}</button>}
       </div>
-    </article>):<p className="muted">{error?"Les demandes ne sont pas disponibles.":"Aucune demande reçue."}</p>}
+    </article>):<p className="muted">{error?"Les demandes ne sont pas disponibles.":rows.length?"Aucune demande ne correspond aux filtres.":"Aucune demande reçue."}</p>}
+    <style jsx>{`@media(max-width:650px){section[aria-label="Recherche et filtres des demandes"]{grid-template-columns:1fr!important}section[aria-label="Recherche et filtres des demandes"] p{grid-column:auto!important}}`}</style>
   </div></main>;
 }
