@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Vehicle = {
   id: string;
@@ -30,6 +30,9 @@ export default function AdminVehicles() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [vehicleSearch,setVehicleSearch]=useState("");
+  const [compatSearch,setCompatSearch]=useState("");
+  const [compatStatus,setCompatStatus]=useState<"all"|"confirmed"|"to_verify"|"incompatible">("all");
 
   const load = useCallback(async () => {
     setError("");
@@ -60,6 +63,8 @@ export default function AdminVehicles() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+  const visibleVehicles=useMemo(()=>{const term=vehicleSearch.trim().toLocaleLowerCase("fr");return rows.filter(v=>!term||[v.model,v.engine||"",v.generation||"",String(v.year_from||""),String(v.year_to||"")].some(value=>value.toLocaleLowerCase("fr").includes(term))).sort((a,b)=>a.model.localeCompare(b.model,"fr"));},[rows,vehicleSearch]);
+  const visibleCompatibilities=useMemo(()=>{const term=compatSearch.trim().toLocaleLowerCase("fr");return compatibilities.filter(item=>(compatStatus==="all"||item.status===compatStatus)&&(!term||[item.product_sku,item.product_name,item.model,item.engine||"",item.generation||"",item.source||""].some(value=>value.toLocaleLowerCase("fr").includes(term))));},[compatibilities,compatSearch,compatStatus]);
 
   async function saveVehicle(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -201,14 +206,15 @@ export default function AdminVehicles() {
         </section>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <h2>Compatibilités enregistrées</h2>
+          <div><h2>Compatibilités enregistrées</h2><p className="muted">{visibleCompatibilities.length} association(s) affichée(s) sur {compatibilities.length}</p></div>
           <button className="btn btn-outline" type="button" onClick={() => void load()} disabled={loading}>{loading ? "Chargement…" : "Actualiser"}</button>
         </div>
+        <section className="vehicle-admin-toolbar" aria-label="Recherche et filtres des compatibilités"><label className="field"><span>Rechercher</span><input type="search" value={compatSearch} onChange={e=>setCompatSearch(e.target.value)} placeholder="SKU, pièce, modèle, moteur, source…"/></label><label className="field"><span>Statut</span><select value={compatStatus} onChange={e=>setCompatStatus(e.target.value as typeof compatStatus)}><option value="all">Tous</option><option value="confirmed">Confirmées</option><option value="to_verify">À vérifier</option><option value="incompatible">Incompatibles</option></select></label></section>
         {loading ? <p className="muted" aria-live="polite">Chargement des données…</p> : (
           <div className="table-wrap">
             <table>
               <thead><tr><th>Pièce</th><th>Véhicule</th><th>Statut</th><th>Source</th><th>Confiance</th><th>Vérification</th></tr></thead>
-              <tbody>{compatibilities.map((item, index) => (
+              <tbody>{visibleCompatibilities.map((item, index) => (
                 <tr key={item.product_id + item.vehicle_id + index}>
                   <td>{item.product_sku} — {item.product_name}</td>
                   <td>{item.model} · {item.year_from ?? "?"}–{item.year_to ?? "?"} · {item.engine || "Moteur non précisé"} {item.generation || ""}</td>
@@ -219,26 +225,27 @@ export default function AdminVehicles() {
                 </tr>
               ))}</tbody>
             </table>
-            {!compatibilities.length && <p className="muted" style={{ padding: 15 }}>Aucune association pièce/véhicule enregistrée.</p>}
+            {!visibleCompatibilities.length && <p className="muted" style={{ padding: 15 }}>{compatibilities.length?"Aucune association ne correspond aux filtres.":"Aucune association pièce/véhicule enregistrée."}</p>}
           </div>
         )}
 
-        <h2 style={{ marginTop: 35 }}>Véhicules enregistrés</h2>
+        <h2 style={{ marginTop: 35 }}>Véhicules enregistrés</h2><section className="vehicle-admin-toolbar" aria-label="Recherche des véhicules"><label className="field"><span>Rechercher un véhicule</span><input type="search" value={vehicleSearch} onChange={e=>setVehicleSearch(e.target.value)} placeholder="Modèle, moteur, génération ou année…"/></label><p className="muted" aria-live="polite">{visibleVehicles.length} véhicule(s) affiché(s) sur {rows.length}</p></section>
         {loading ? <p className="muted">Chargement des véhicules…</p> : (
           <div className="table-wrap">
             <table>
               <thead><tr><th>Modèle</th><th>Années</th><th>Moteur</th><th>Génération</th><th>Pièces liées</th></tr></thead>
-              <tbody>{rows.map(vehicle => (
+              <tbody>{visibleVehicles.map(vehicle => (
                 <tr key={vehicle.id}>
                   <td>{vehicle.model}</td><td>{vehicle.year_from ?? "—"} – {vehicle.year_to ?? "—"}</td>
                   <td>{vehicle.engine || "—"}</td><td>{vehicle.generation || "—"}</td><td>{vehicle.linked_products}</td>
                 </tr>
               ))}</tbody>
             </table>
-            {!rows.length && <p className="muted" style={{ padding: 15 }}>Aucun véhicule enregistré.</p>}
+            {!visibleVehicles.length && <p className="muted" style={{ padding: 15 }}>{rows.length?"Aucun véhicule ne correspond à la recherche.":"Aucun véhicule enregistré."}</p>}
           </div>
         )}
       </div>
+      <style jsx>{`.vehicle-admin-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(170px,1fr);gap:12px;margin:12px 0 18px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);align-items:end}.vehicle-admin-toolbar .field{margin:0}@media(max-width:640px){.vehicle-admin-toolbar{grid-template-columns:1fr}}`}</style>
     </main>
   );
 }

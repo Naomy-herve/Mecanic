@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Product = { id: string; sku: string; name: string };
 type Equivalent = { id: string; sku: string; name: string; slug: string; notes: string | null; verified: boolean };
@@ -18,6 +18,8 @@ export default function EquivalentsManager() {
   const [loadingItems, setLoadingItems] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [itemSearch,setItemSearch]=useState("");
+  const [verifiedFilter,setVerifiedFilter]=useState<"all"|"verified"|"pending">("all");
 
   const loadProducts = useCallback(async () => {
     try {
@@ -53,6 +55,7 @@ export default function EquivalentsManager() {
 
   useEffect(() => { void loadProducts(); }, [loadProducts]);
   useEffect(() => { void loadItems(productId); }, [loadItems, productId]);
+  const visibleItems=useMemo(()=>{const term=itemSearch.trim().toLocaleLowerCase("fr");return items.filter(item=>(verifiedFilter==="all"||(verifiedFilter==="verified"?item.verified:!item.verified))&&(!term||[item.sku,item.name,item.slug,item.notes||""].some(value=>value.toLocaleLowerCase("fr").includes(term))));},[items,itemSearch,verifiedFilter]);
 
   async function add(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -112,11 +115,12 @@ export default function EquivalentsManager() {
         <button className="btn btn-primary" disabled={!productId || !sku.trim() || saving || loadingProducts}>{saving ? "Enregistrement…" : "Ajouter l'équivalence"}</button>
       </form>
     </div>
-    <h2 style={{ marginTop: 28 }}>Associations enregistrées</h2>
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",alignItems:"center"}}><h2 style={{ marginTop: 28 }}>Associations enregistrées</h2><p className="muted">{visibleItems.length} résultat(s) sur {items.length}</p></div><section className="equivalent-toolbar" aria-label="Recherche et filtres des équivalences"><label className="field"><span>Rechercher</span><input type="search" value={itemSearch} onChange={e=>setItemSearch(e.target.value)} placeholder="SKU, nom, slug ou note…"/></label><label className="field"><span>Vérification</span><select value={verifiedFilter} onChange={e=>setVerifiedFilter(e.target.value as typeof verifiedFilter)}><option value="all">Toutes</option><option value="verified">Vérifiées</option><option value="pending">À vérifier</option></select></label></section>
     {loadingItems ? <p className="muted" aria-live="polite">Chargement des équivalences…</p> : (
       <div className="table-wrap"><table><thead><tr><th>SKU</th><th>Pièce équivalente</th><th>Vérification</th><th>Note</th><th>Action</th></tr></thead>
-        <tbody>{items.map((item) => <tr key={item.id}><td>{item.sku}</td><td>{item.name}</td><td>{item.verified ? "Vérifiée" : "À vérifier"}</td><td>{item.notes || "—"}</td><td><button className="btn btn-outline" type="button" disabled={deletingId !== null || saving} onClick={() => void remove(item.id)}>{deletingId === item.id ? "Suppression…" : "Retirer"}</button></td></tr>)}</tbody>
-      </table>{!items.length && <p className="muted" style={{ padding: 18 }}>Aucune équivalence enregistrée pour cette pièce.</p>}</div>
+        <tbody>{visibleItems.map((item) => <tr key={item.id}><td>{item.sku}</td><td>{item.name}</td><td>{item.verified ? "Vérifiée" : "À vérifier"}</td><td>{item.notes || "—"}</td><td><button className="btn btn-outline" type="button" disabled={deletingId !== null || saving} onClick={() => void remove(item.id)}>{deletingId === item.id ? "Suppression…" : "Retirer"}</button></td></tr>)}</tbody>
+      </table>{!visibleItems.length && <p className="muted" style={{ padding: 18 }}>{items.length?"Aucune équivalence ne correspond aux filtres.":"Aucune équivalence enregistrée pour cette pièce."}</p>}</div>
     )}
+    <style jsx>{`.equivalent-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(160px,1fr);gap:12px;margin:12px 0 18px}.equivalent-toolbar .field{margin:0}@media(max-width:620px){.equivalent-toolbar{grid-template-columns:1fr}}`}</style>
   </div>;
 }
