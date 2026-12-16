@@ -511,3 +511,43 @@ html[data-theme="dark"] .workspace-tabs__popup,html[data-theme="dark"] .workspac
   .workspace-tab__more{width:18px}
   .workspace-tabs__add,.workspace-tabs__overflow{width:31px;height:31px}
 }
+
+/* Dark-theme support for the shared polished component system */
+html[data-theme="dark"]{
+  --kp-surface:#1a2634;
+  --kp-surface-soft:#202e3d;
+  --kp-border:#344355;
+  --kp-shadow:0 12px 34px rgba(0,0,0,.2);
+  --kp-shadow-hover:0 18px 42px rgba(0,0,0,.3);
+}
+@media(prefers-color-scheme:dark){
+ html[data-theme="system"]{
+  --kp-surface:#1a2634;
+  --kp-surface-soft:#202e3d;
+  --kp-border:#344355;
+  --kp-shadow:0 12px 34px rgba(0,0,0,.2);
+  --kp-shadow-hover:0 18px 42px rgba(0,0,0,.3);
+ }
+}
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .btn-outline,
+html[data-theme="dark"] .table-wrap th{
+ background:var(--kp-surface-soft);color:var(--ink);border-color:var(--kp-border)
+}
+@media(prefers-color-scheme:dark){
+ html[data-theme="system"] .field input,
+ html[data-theme="system"] .field textarea,
+ html[data-theme="system"] .field select,
+ html[data-theme="system"] input:not([type=checkbox]):not([type=radio]),
+ html[data-theme="system"] select,
+ html[data-theme="system"] textarea,
+ html[data-theme="system"] .btn-outline,
+ html[data-theme="system"] .table-wrap th{
+  background:var(--kp-surface-soft);color:var(--ink);border-color:var(--kp-border)
+ }
+}
