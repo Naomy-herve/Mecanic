@@ -43,11 +43,14 @@ export default function AdminCustomers() {
 
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("fr");
-    if (!term) return rows;
     return rows.filter((customer) =>
       !term || [customer.full_name, customer.email, customer.phone || ""]
         .some((value) => value.toLocaleLowerCase("fr").includes(term))
-    ).sort((a,b) => sort === "name" ? a.full_name.localeCompare(b.full_name,"fr") : sort === "orders" ? b.order_count-a.order_count : new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+    ).sort((left, right) =>
+      sort === "name" ? left.full_name.localeCompare(right.full_name, "fr")
+        : sort === "orders" ? right.order_count - left.order_count
+        : new Date(right.created_at).getTime() - new Date(left.created_at).getTime()
+    );
   }, [rows, search, sort]);
 
   useEffect(() => { setPage(1); }, [search, sort]);
@@ -75,9 +78,10 @@ export default function AdminCustomers() {
                 type="search"
               />
             </label>
-            <p className="muted" aria-live="polite">
-              {filtered.length} client{filtered.length > 1 ? "s" : ""}
-            </p>
+            <div className="clients-controls">
+              <label className="field"><span>Classement</span><select value={sort} onChange={event => setSort(event.target.value as typeof sort)}><option value="recent">Inscriptions récentes</option><option value="name">Nom A à Z</option><option value="orders">Plus de commandes</option></select></label>
+              <p className="muted" aria-live="polite">{filtered.length} client{filtered.length > 1 ? "s" : ""}</p>
+            </div>
           </div>
         )}
         {loading ? (
@@ -107,7 +111,14 @@ export default function AdminCustomers() {
             )}
           </div>
         ) : null}
+        {filtered.length > pageSize && <nav className="clients-pagination" aria-label="Pagination clients"><button type="button" className="btn btn-outline" disabled={page === 1} onClick={() => setPage(value => value - 1)}>Précédent</button><span>Page {page} / {pageCount}</span><button type="button" className="btn btn-outline" disabled={page === pageCount} onClick={() => setPage(value => value + 1)}>Suivant</button></nav>}
       </div>
+      <style jsx>{`
+        .clients-controls{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+        .clients-controls .field{margin:0;min-width:190px}
+        .clients-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0;font-size:12px}
+        @media(max-width:520px){.clients-controls{align-items:stretch;flex-direction:column}.clients-controls .field{width:100%}}
+      `}</style>
     </main>
   );
 }
