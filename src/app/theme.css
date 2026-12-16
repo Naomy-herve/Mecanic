@@ -551,3 +551,6 @@ html[data-theme="dark"] .table-wrap th{
   background:var(--kp-surface-soft);color:var(--ink);border-color:var(--kp-border)
  }
 }
+
+html[data-theme="dark"] .cart-remove-confirm{background:#352321;border-color:#70433d;color:#fff0ec}
+@media(prefers-color-scheme:dark){html[data-theme="system"] .cart-remove-confirm{background:#352321;border-color:#70433d;color:#fff0ec}}
