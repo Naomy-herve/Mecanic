@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Category = { id: string; name: string; slug: string; description: string | null; product_count: number };
 
@@ -16,6 +16,9 @@ export default function AdminCategories() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<"name" | "products">("name");
+  const visibleRows = useMemo(() => { const term=search.trim().toLocaleLowerCase("fr"); return rows.filter(item=>!term||[item.name,item.slug,item.description||""].some(value=>value.toLocaleLowerCase("fr").includes(term))).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"fr"):b.product_count-a.product_count); },[rows,search,sort]);
 
   const load = useCallback(async () => {
     setError("");
@@ -106,15 +109,15 @@ export default function AdminCategories() {
       </div>
       {loading ? <p className="muted" aria-live="polite">Chargement des catégories…</p> : (
         <div className="table-wrap"><table><thead><tr><th>Nom</th><th>URL</th><th>Pièces liées</th><th>Actions</th></tr></thead>
-          <tbody>{rows.map((category) => <tr key={category.id}>
+          <tbody>{visibleRows.map((category) => <tr key={category.id}>
             <td>{category.name}</td><td>{category.slug}</td><td>{category.product_count}</td>
             <td><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button className="btn btn-outline" type="button" disabled={saving || deletingId !== null} onClick={() => { setEditing(category); setOk(""); setError(""); }}>Modifier</button>
               <button className="btn btn-outline" type="button" disabled={saving || deletingId !== null} onClick={() => void remove(category.id)}>{deletingId === category.id ? "Suppression…" : "Supprimer"}</button>
             </div></td>
           </tr>)}</tbody>
-        </table>{!rows.length && <p className="muted" style={{ padding: 15 }}>Aucune catégorie enregistrée.</p>}</div>
+        </table>{!visibleRows.length && <p className="muted" style={{ padding: 15 }}>{rows.length?"Aucune catégorie ne correspond à la recherche.":"Aucune catégorie enregistrée."}</p>}</div>
       )}
-    </div></main>
+    <style jsx>{`@media(max-width:620px){section[aria-label="Recherche et classement des catégories"]{grid-template-columns:1fr!important}}`}</style></div></main>
   );
 }
