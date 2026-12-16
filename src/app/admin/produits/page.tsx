@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ProductCsvImport from "./csv-import";
 import ProductImageField from "./image-field";
 
@@ -21,6 +21,9 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState("");
+  const [productSearch, setProductSearch] = useState("");
+  const [productVisibility, setProductVisibility] = useState<"all" | "active" | "hidden">("all");
+  const [productSort, setProductSort] = useState<"recent" | "name" | "stock">("recent");
 
   const load = useCallback(async () => {
     setError("");
@@ -131,6 +134,17 @@ export default function AdminProducts() {
     setSuccess("");
   }
 
+  const visibleProducts = useMemo(() => {
+    const term = productSearch.trim().toLocaleLowerCase("fr");
+    return products.filter(product => {
+      const matchesText = !term || [product.name, product.sku, product.manufacturer || "", product.manufacturer_part_number || ""]
+        .some(value => value.toLocaleLowerCase("fr").includes(term));
+      const matchesVisibility = productVisibility === "all" || (productVisibility === "active" ? product.is_active : !product.is_active);
+      return matchesText && matchesVisibility;
+    }).sort((a,b) => productSort === "name" ? a.name.localeCompare(b.name,"fr")
+      : productSort === "stock" ? (a.stock_quantity-b.stock_quantity) : 0);
+  }, [products, productSearch, productVisibility, productSort]);
+
   return (
     <main className="page-shell">
       <div className="container">
@@ -183,14 +197,19 @@ export default function AdminProducts() {
         </form>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <h2>Références enregistrées</h2>
+          <div><h2>Références enregistrées</h2><p className="muted">{visibleProducts.length} résultat(s) sur {products.length} référence(s)</p></div>
           <button className="btn btn-outline" type="button" onClick={() => void load()} disabled={loading}>Actualiser</button>
         </div>
+        <section className="product-admin-toolbar" aria-label="Recherche et filtres des références">
+          <label className="field"><span>Rechercher</span><input type="search" value={productSearch} onChange={e=>setProductSearch(e.target.value)} placeholder="Nom, SKU ou fabricant…" /></label>
+          <label className="field"><span>Visibilité</span><select value={productVisibility} onChange={e=>setProductVisibility(e.target.value as typeof productVisibility)}><option value="all">Toutes</option><option value="active">Actives</option><option value="hidden">Masquées</option></select></label>
+          <label className="field"><span>Classement</span><select value={productSort} onChange={e=>setProductSort(e.target.value as typeof productSort)}><option value="recent">Plus récentes</option><option value="name">Nom A à Z</option><option value="stock">Stock le plus faible</option></select></label>
+        </section>
         {loading ? <p className="muted" aria-live="polite">Chargement des références…</p> : (
           <div className="table-wrap">
             <table>
               <thead><tr><th>SKU</th><th>Produit</th><th>Prix</th><th>Stock</th><th>État</th><th>Actions</th></tr></thead>
-              <tbody>{products.map(product => (
+              <tbody>{visibleProducts.map(product => (
                 <tr key={product.id}>
                   <td>{product.sku}</td><td>{product.name}</td><td>{product.price} {product.currency}</td><td>{product.stock_quantity}</td>
                   <td>{product.is_active ? "Actif" : "Masqué"}</td>
@@ -201,10 +220,15 @@ export default function AdminProducts() {
                 </tr>
               ))}</tbody>
             </table>
-            {!products.length && <p className="muted" style={{ padding: 20 }}>Aucune pièce enregistrée. Ajoutez vos premières références ci-dessus.</p>}
+            {!visibleProducts.length && <div className="empty-state"><h3>{products.length ? "Aucune référence correspondante" : "Aucune pièce enregistrée"}</h3><p className="muted">{products.length ? "Modifiez la recherche ou le filtre de visibilité." : "Ajoutez vos premières références ci-dessus."}</p>{(productSearch || productVisibility !== "all") && <button type="button" className="btn btn-outline" onClick={()=>{setProductSearch("");setProductVisibility("all");}}>Effacer les filtres</button>}</div>}
           </div>
         )}
       </div>
+      <style jsx>{`
+        .product-admin-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) minmax(160px,1fr) minmax(170px,1fr);gap:12px;margin:14px 0 18px;padding:16px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}
+        .product-admin-toolbar .field{margin:0}
+        @media(max-width:640px){.product-admin-toolbar{grid-template-columns:1fr}}
+      `}</style>
     </main>
   );
 }
