@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 
 type Payment={id:string;amount:string;currency:string;method:string;status:string;transaction_reference:string|null;invoice_number:string|null;order_number:string|null;created_at:string;customer_name:string|null};
 type Invoice={id:string;invoice_number:string;status:string;total:string;amount_paid:string;currency:string};
@@ -15,6 +15,9 @@ export default function PaymentsPage(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [success,setSuccess]=useState("");
+ const [search,setSearch]=useState("");
+ const [statusFilter,setStatusFilter]=useState("all");
+ const [methodFilter,setMethodFilter]=useState("all");
 
  const load=useCallback(async()=>{
   try{
@@ -49,6 +52,7 @@ export default function PaymentsPage(){
   }catch(e){setError(e instanceof Error?e.message:"Validation impossible.");}
  }
 
+ const filteredRows=useMemo(()=>{const term=search.trim().toLocaleLowerCase("fr");return rows.filter(x=>(statusFilter==="all"||x.status===statusFilter)&&(methodFilter==="all"||x.method===methodFilter)&&(!term||[x.customer_name||"",x.invoice_number||"",x.order_number||"",x.transaction_reference||""].some(v=>v.toLocaleLowerCase("fr").includes(term))));},[rows,search,statusFilter,methodFilter]);
  const payableInvoices=invoices.filter(i=>["issued","partially_paid"].includes(i.status)&&Number(i.amount_paid)<Number(i.total));
  const payableOrders=orders.filter(o=>o.status!=="cancelled"&&o.payment_status!=="paid"&&o.payment_status!=="refunded");
 
@@ -67,6 +71,12 @@ export default function PaymentsPage(){
     <button className="btn btn-primary" disabled={busy||(!payableInvoices.length&&!payableOrders.length)}>{busy?"Enregistrement…":"Enregistrer en attente"}</button>
    </form>
   </section>
-  <div className="table-wrap"><table><thead><tr><th>Client</th><th>Document</th><th>Montant</th><th>Mode</th><th>Référence</th><th>Statut</th><th>Action</th></tr></thead><tbody>{rows.map(p=><tr key={p.id}><td>{p.customer_name||"—"}</td><td>{p.invoice_number||p.order_number||"—"}</td><td>{Number(p.amount).toLocaleString("fr-FR")} {p.currency}</td><td>{methodLabels[p.method]||p.method}</td><td>{p.transaction_reference||"—"}</td><td>{statusLabels[p.status]||p.status}</td><td>{p.status==="pending"?<><button className="btn btn-primary" onClick={()=>void change(p.id,"verified")}>Confirmer</button> <button className="btn btn-outline" onClick={()=>void change(p.id,"rejected")}>Rejeter</button></>:p.status==="verified"?<button className="btn btn-outline" onClick={()=>void change(p.id,"refunded")}>Enregistrer le remboursement</button>:"—"}</td></tr>)}</tbody></table>{loading&&<p className="muted" style={{padding:18}}>Chargement…</p>}{!loading&&!rows.length&&<p className="muted" style={{padding:18}}>Aucun paiement enregistré.</p>}</div>
- </div></main>;
+  <section aria-label="Recherche et filtres des paiements" style={{display:"grid",gridTemplateColumns:"minmax(220px,2fr) minmax(150px,1fr) minmax(150px,1fr)",gap:12,alignItems:"end",margin:"18px 0"}}>
+   <label className="field"><span>Rechercher</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Client, facture, commande, référence…"/></label>
+   <label className="field"><span>Statut</span><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">Tous</option><option value="pending">À vérifier</option><option value="verified">Confirmés</option><option value="rejected">Rejetés</option><option value="refunded">Remboursés</option></select></label>
+   <label className="field"><span>Mode de paiement</span><select value={methodFilter} onChange={e=>setMethodFilter(e.target.value)}><option value="all">Tous</option>{Object.entries(methodLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+   <p className="muted" aria-live="polite" style={{gridColumn:"1 / -1",margin:0}}>{filteredRows.length} paiement(s) affiché(s) sur {rows.length}</p>
+  </section>
+  <div className="table-wrap"><table><thead><tr><th>Client</th><th>Document</th><th>Montant</th><th>Mode</th><th>Référence</th><th>Statut</th><th>Action</th></tr></thead><tbody>{filteredRows.map(p=><tr key={p.id}><td>{p.customer_name||"—"}</td><td>{p.invoice_number||p.order_number||"—"}</td><td>{Number(p.amount).toLocaleString("fr-FR")} {p.currency}</td><td>{methodLabels[p.method]||p.method}</td><td>{p.transaction_reference||"—"}</td><td>{statusLabels[p.status]||p.status}</td><td>{p.status==="pending"?<><button className="btn btn-primary" onClick={()=>void change(p.id,"verified")}>Confirmer</button> <button className="btn btn-outline" onClick={()=>void change(p.id,"rejected")}>Rejeter</button></>:p.status==="verified"?<button className="btn btn-outline" onClick={()=>void change(p.id,"refunded")}>Enregistrer le remboursement</button>:"—"}</td></tr>)}</tbody></table>{loading&&<p className="muted" style={{padding:18}}>Chargement…</p>}{!loading&&!filteredRows.length&&<p className="muted" style={{padding:18}}>{rows.length?"Aucun paiement ne correspond aux filtres.":"Aucun paiement enregistré."}</p>}</div>
+ </div><style jsx>{`@media(max-width:700px){section[aria-label="Recherche et filtres des paiements"]{grid-template-columns:1fr!important}section[aria-label="Recherche et filtres des paiements"] p{grid-column:auto!important}}`}</style></main>;
 }
